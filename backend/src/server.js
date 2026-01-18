@@ -61,6 +61,7 @@ app.get('/health', (req, res) => {
 });
 
 // API routes (will be added in next tasks)
+app.use('/api/v1/auth', require('./routes/authRoutes'));
 app.get('/api/v1', (req, res) => {
   res.json({
     success: true,
