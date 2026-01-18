@@ -2,13 +2,18 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
-const morgan = require('morgan');
-const mongoose = require('mongoose');
 const connectDB = require('./config/database');
 const validateEnv = require('./config/validateEnv');
+const errorHandler = require('./middleware/errorHandler');
+const requestLogger = require('./middleware/requestLogger');
+const sanitizeRequest = require('./middleware/sanitizer');
+const { apiLimiter } = require('./middleware/rateLimiter');
+const { NotFoundError } = require('./utils/customErrors');
 
-// Load and validate environment variables
-dotenv.config();
+// Load and validate environment
+dotenv.config({
+  override: true // Allow command line env vars to override .env
+});
 validateEnv();
 
 // Connect to database
@@ -17,53 +22,86 @@ connectDB();
 // Initialize Express app
 const app = express();
 
-// Middleware
+// Security middleware
 app.use(helmet());
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:3000',
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(morgan('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+// Request parsing
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Sanitize data
+const sanitizers = sanitizeRequest();
+if (sanitizers.length > 0) {
+  app.use(sanitizers);
+}
+
+// Request logging
+app.use(requestLogger);
+
+// Rate limiting
+app.use('/api', apiLimiter);
 
 // Health check route
 app.get('/health', (req, res) => {
+  const mongoose = require('mongoose');
   const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
   res.status(200).json({
     success: true,
     message: 'Server is running',
     database: dbStatus,
+    environment: process.env.NODE_ENV,
     timestamp: new Date().toISOString()
   });
 });
 
-// API routes (will be added later)
-app.use('/api/v1', (req, res) => {
-  res.json({ message: 'API v1 - Coming soon' });
+// API routes (will be added in next tasks)
+app.get('/api/v1', (req, res) => {
+  res.json({
+    success: true,
+    message: 'API v1',
+    endpoints: {
+      health: '/health',
+      auth: '/api/v1/auth',
+      users: '/api/v1/users',
+      classrooms: '/api/v1/classrooms'
+    }
+  });
 });
 
 // 404 handler
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route not found'
-  });
+app.use((req, res, next) => {
+  next(new NotFoundError(`Cannot ${req.method} ${req.originalUrl}`));
 });
 
-// Error handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || 'Internal Server Error'
-  });
-});
+// Global error handler (must be last)
+app.use(errorHandler);
 
 // Start server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT} in ${process.env.NODE_ENV} mode`);
+});
+
+// Handle unhandled rejections
+process.on('unhandledRejection', (err) => {
+  console.error('UNHANDLED REJECTION! 💥 Shutting down...');
+  console.error(err.name, err.message);
+  server.close(() => {
+    process.exit(1);
+  });
+});
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (err) => {
+  console.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+  console.error(err.name, err.message);
+  process.exit(1);
 });
 
 module.exports = app;
