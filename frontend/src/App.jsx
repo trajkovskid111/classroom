@@ -1,11 +1,11 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { useAuth } from './hooks/useAuth';
 import './index.css'; // Tailwind CSS imports
 
 // Components
 import ProtectedRoute from './components/common/ProtectedRoute';
+import RoleBasedRedirect from './components/common/RoleBasedRedirect';
 import Layout from './components/layout/Layout';
 
 // Pages
@@ -16,18 +16,6 @@ import StudentDashboard from './pages/dashboard/StudentDashboard';
 import NotFound from './pages/NotFound';
 
 function App() {
-  // Helper component for role-based redirect
-  const RoleBasedRedirect = () => {
-    const { user } = useAuth();
-
-    if (user?.role === 'professor') {
-      return <Navigate to="/professor/dashboard" replace />;
-    } else if (user?.role === 'student') {
-      return <Navigate to="/student/dashboard" replace />;
-    }
-
-    return <Navigate to="/login" replace />;
-  };
 
   return (
     <AuthProvider>
