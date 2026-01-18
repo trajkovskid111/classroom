@@ -3,9 +3,16 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const mongoose = require('mongoose');
+const connectDB = require('./config/database');
+const validateEnv = require('./config/validateEnv');
 
-// Load environment variables
+// Load and validate environment variables
 dotenv.config();
+validateEnv();
+
+// Connect to database
+connectDB();
 
 // Initialize Express app
 const app = express();
@@ -22,9 +29,11 @@ app.use(express.urlencoded({ extended: true }));
 
 // Health check route
 app.get('/health', (req, res) => {
+  const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
   res.status(200).json({
     success: true,
     message: 'Server is running',
+    database: dbStatus,
     timestamp: new Date().toISOString()
   });
 });
