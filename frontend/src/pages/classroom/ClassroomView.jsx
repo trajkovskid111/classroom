@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Copy, RefreshCw, UserMinus, Crown } from 'lucide-react';
+import { ArrowLeft, Users, Copy, RefreshCw, UserMinus, Crown, FileText, MessageSquare } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import classroomService from '../../services/classroomService';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -19,6 +19,7 @@ const ClassroomView = () => {
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [regeneratingCode, setRegeneratingCode] = useState(false);
+  const [activeTab, setActiveTab] = useState('stream');
 
   const fetchClassroom = useCallback(async () => {
     try {
@@ -140,36 +141,65 @@ const ClassroomView = () => {
         )}
       </div>
 
-      {/* Classroom Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Description */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-bold mb-4">About</h2>
-            {classroom.description ? (
-              <p className="text-gray-700">{classroom.description}</p>
-            ) : (
-              <p className="text-gray-500 italic">No description provided</p>
-            )}
-          </div>
+      {/* Tab Navigation */}
+      <div className="flex gap-8 mb-8 border-b">
+        <button
+          onClick={() => setActiveTab('stream')}
+          className={`pb-4 px-2 font-medium flex items-center gap-2 ${
+            activeTab === 'stream'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <MessageSquare className="w-5 h-5" />
+          Stream
+        </button>
+        <button
+          onClick={() => {
+            if (isProfessor) {
+              navigate(`/classrooms/${id}/assignments`);
+            } else {
+              navigate('/student/assignments');
+            }
+          }}
+          className="pb-4 px-2 font-medium flex items-center gap-2 text-gray-500 hover:text-gray-700"
+        >
+          <FileText className="w-5 h-5" />
+          Assignments
+        </button>
+      </div>
 
-          {/* Invite Code Section (Professor only) */}
-          {isProfessor && (
+      {/* Classroom Content */}
+      {activeTab === 'stream' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Description */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-2xl font-bold mb-4">Invite Students</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Invite Code
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={classroom.inviteCode || 'N/A'}
-                      readOnly
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 font-mono text-center text-lg"
-                    />
+              <h2 className="text-2xl font-bold mb-4">About</h2>
+              {classroom.description ? (
+                <p className="text-gray-700">{classroom.description}</p>
+              ) : (
+                <p className="text-gray-500 italic">No description provided</p>
+              )}
+            </div>
+
+            {/* Invite Code Section (Professor only) */}
+            {isProfessor && (
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h2 className="text-2xl font-bold mb-4">Invite Students</h2>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Invite Code
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={classroom.inviteCode || 'N/A'}
+                        readOnly
+                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 font-mono text-center text-lg"
+                      />
                     <button
                       onClick={handleCopyCode}
                       className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
@@ -195,92 +225,93 @@ const ClassroomView = () => {
           )}
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Professor Info */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Crown className="w-5 h-5 text-yellow-500" />
-              Professor
-            </h3>
-            <div className="flex items-center">
-              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold mr-4">
-                {classroom.owner?.firstName?.[0]}{classroom.owner?.lastName?.[0]}
-              </div>
-              <div>
-                <p className="font-medium">
-                  {classroom.owner?.firstName} {classroom.owner?.lastName}
-                </p>
-                <p className="text-sm text-gray-500">{classroom.owner?.email}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Students List (Professor only) */}
-          {isProfessor && (
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Professor Info */}
             <div className="bg-white rounded-lg shadow-md p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5" />
-                Students ({students.length})
+                <Crown className="w-5 h-5 text-yellow-500" />
+                Professor
               </h3>
-
-              {studentsLoading ? (
-                <LoadingSpinner size="sm" />
-              ) : students.length === 0 ? (
-                <p className="text-gray-500 text-sm">No students enrolled yet</p>
-              ) : (
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {students.map((student) => (
-                    <div key={student.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center">
-                        <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold mr-3 text-sm">
-                          {student.firstName?.[0]}{student.lastName?.[0]}
-                        </div>
-                        <div>
-                          <p className="font-medium text-sm">
-                            {student.firstName} {student.lastName}
-                          </p>
-                          <p className="text-xs text-gray-500">{student.email}</p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleRemoveStudent(student.id)}
-                        className="text-red-500 hover:text-red-700 p-1"
-                        title="Remove student"
-                      >
-                        <UserMinus className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
+              <div className="flex items-center">
+                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold mr-4">
+                  {classroom.owner?.firstName?.[0]}{classroom.owner?.lastName?.[0]}
                 </div>
-              )}
+                <div>
+                  <p className="font-medium">
+                    {classroom.owner?.firstName} {classroom.owner?.lastName}
+                  </p>
+                  <p className="text-sm text-gray-500">{classroom.owner?.email}</p>
+                </div>
+              </div>
             </div>
-          )}
 
-          {/* Class Details */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-4">Class Details</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="font-medium">Status:</span>
-                <span className={classroom.isArchived ? 'text-amber-600' : 'text-green-600'}>
-                  {classroom.isArchived ? 'Archived' : 'Active'}
-                </span>
+            {/* Students List (Professor only) */}
+            {isProfessor && (
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  Students ({students.length})
+                </h3>
+
+                {studentsLoading ? (
+                  <LoadingSpinner size="sm" />
+                ) : students.length === 0 ? (
+                  <p className="text-gray-500 text-sm">No students enrolled yet</p>
+                ) : (
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {students.map((student) => (
+                      <div key={student.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center">
+                          <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold mr-3 text-sm">
+                            {student.firstName?.[0]}{student.lastName?.[0]}
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">
+                              {student.firstName} {student.lastName}
+                            </p>
+                            <p className="text-xs text-gray-500">{student.email}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleRemoveStudent(student.id)}
+                          className="text-red-500 hover:text-red-700 p-1"
+                          title="Remove student"
+                        >
+                          <UserMinus className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="flex justify-between">
-                <span className="font-medium">Created:</span>
-                <span>{new Date(classroom.createdAt).toLocaleDateString()}</span>
-              </div>
-              {classroom.inviteCodeExpiry && (
+            )}
+
+            {/* Class Details */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-lg font-semibold mb-4">Class Details</h3>
+              <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="font-medium">Code Expires:</span>
-                  <span>{new Date(classroom.inviteCodeExpiry).toLocaleDateString()}</span>
+                  <span className="font-medium">Status:</span>
+                  <span className={classroom.isArchived ? 'text-amber-600' : 'text-green-600'}>
+                    {classroom.isArchived ? 'Archived' : 'Active'}
+                  </span>
                 </div>
-              )}
+                <div className="flex justify-between">
+                  <span className="font-medium">Created:</span>
+                  <span>{new Date(classroom.createdAt).toLocaleDateString()}</span>
+                </div>
+                {classroom.inviteCodeExpiry && (
+                  <div className="flex justify-between">
+                    <span className="font-medium">Code Expires:</span>
+                    <span>{new Date(classroom.inviteCodeExpiry).toLocaleDateString()}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

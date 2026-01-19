@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Home, BookOpen, Users, LogOut } from 'lucide-react';
+import { Home, BookOpen, Users, LogOut, FileText } from 'lucide-react';
 
 const Layout = ({ children }) => {
   const { user, logout } = useAuth();
@@ -15,6 +15,7 @@ const Layout = ({ children }) => {
   const isProfessor = user?.role === 'professor';
   const dashboardPath = isProfessor ? '/professor/dashboard' : '/student/dashboard';
   const classroomsPath = isProfessor ? '/classrooms' : '/enrolled';
+  const assignmentsPath = isProfessor ? '/classrooms' : '/student/assignments';
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -42,6 +43,13 @@ const Layout = ({ children }) => {
                     <span className="text-sm">
                       {isProfessor ? 'My Classrooms' : 'Enrolled'}
                     </span>
+                  </Link>
+                  <Link
+                    to={assignmentsPath}
+                    className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-blue-700 transition"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span className="text-sm">Assignments</span>
                   </Link>
                 </nav>
               )}

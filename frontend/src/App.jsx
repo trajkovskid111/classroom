@@ -24,6 +24,13 @@ import EnrolledClassrooms from './pages/student/EnrolledClassrooms';
 import JoinClassroom from './pages/student/JoinClassroom';
 import ClassroomView from './pages/classroom/ClassroomView';
 
+// Assignment pages
+import AssignmentList from './pages/professor/AssignmentList';
+import CreateAssignment from './pages/professor/CreateAssignment';
+import AssignmentDetail from './pages/professor/AssignmentDetail';
+import StudentAssignmentList from './pages/student/AssignmentList';
+import StudentAssignmentDetail from './pages/student/AssignmentDetail';
+
 function App() {
 
   return (
@@ -45,6 +52,9 @@ function App() {
               <Route path="/professor/dashboard" element={<Layout><ProfessorDashboard /></Layout>} />
               <Route path="/classrooms" element={<Layout><ClassroomList /></Layout>} />
               <Route path="/classrooms/create" element={<Layout><CreateClassroom /></Layout>} />
+              <Route path="/classrooms/:classroomId/assignments" element={<Layout><AssignmentList /></Layout>} />
+              <Route path="/classrooms/:classroomId/assignments/create" element={<Layout><CreateAssignment /></Layout>} />
+              <Route path="/assignments/:id" element={<Layout><AssignmentDetail /></Layout>} />
             </Route>
 
             {/* Student routes */}
@@ -52,6 +62,8 @@ function App() {
               <Route path="/student/dashboard" element={<Layout><StudentDashboard /></Layout>} />
               <Route path="/enrolled" element={<Layout><EnrolledClassrooms /></Layout>} />
               <Route path="/classrooms/join" element={<Layout><JoinClassroom /></Layout>} />
+              <Route path="/student/assignments" element={<Layout><StudentAssignmentList /></Layout>} />
+              <Route path="/student/assignments/:id" element={<Layout><StudentAssignmentDetail /></Layout>} />
             </Route>
 
             {/* Shared classroom routes */}
