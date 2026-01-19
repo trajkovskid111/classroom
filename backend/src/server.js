@@ -82,6 +82,7 @@ app.get('/health', (req, res) => {
 // API routes (will be added in next tasks)
 app.use('/api/v1/auth', require('./routes/authRoutes'));
 app.use('/api/v1/users', require('./routes/userRoutes'));
+app.use('/api/v1/classrooms', require('./routes/classroomRoutes'));
 app.use('/api/v1/example', require('./routes/exampleRoutes'));
 app.get('/api/v1', (req, res) => {
   res.json({
