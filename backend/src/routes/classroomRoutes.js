@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const classroomController = require('../controllers/classroomController');
-const { protect, professorOnly } = require('../middleware/authMiddleware');
+const { protect, professorOnly, studentOnly } = require('../middleware/authMiddleware');
 const validate = require('../middleware/validate');
 const {
   createClassroomRules,
   updateClassroomRules,
   updateSettingsRules,
+  joinClassroomRules,
   classroomIdParam
 } = require('../validators/classroomValidator');
 
@@ -16,6 +17,106 @@ const {
  *   name: Classrooms
  *   description: Classroom management endpoints
  */
+
+/**
+ * @swagger
+ * /api/v1/classrooms/join:
+ *   post:
+ *     summary: Join classroom by invite code (Student)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - inviteCode
+ *             properties:
+ *               inviteCode:
+ *                 type: string
+ *                 example: ABC123
+ *     responses:
+ *       200:
+ *         description: Successfully joined classroom
+ *       400:
+ *         description: Invalid invite code or already enrolled
+ *       401:
+ *         description: Unauthorized
+ */
+router.post(
+  '/join',
+  protect,
+  studentOnly,
+  joinClassroomRules,
+  validate,
+  classroomController.joinClassroom
+);
+
+/**
+ * @swagger
+ * /api/v1/classrooms/enrolled:
+ *   get:
+ *     summary: Get all enrolled classrooms (Student)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search by name, section, or subject
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [active, archived]
+ *         description: Filter by classroom status
+ *     responses:
+ *       200:
+ *         description: List of enrolled classrooms
+ */
+router.get(
+  '/enrolled',
+  protect,
+  studentOnly,
+  classroomController.getEnrolledClassrooms
+);
+
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/leave:
+ *   post:
+ *     summary: Leave a classroom (Student)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     responses:
+ *       200:
+ *         description: Successfully left classroom
+ *       404:
+ *         description: Classroom not found
+ *       400:
+ *         description: Not enrolled in classroom
+ */
+router.post(
+  '/:id/leave',
+  protect,
+  studentOnly,
+  classroomIdParam,
+  validate,
+  classroomController.leaveClassroom
+);
 
 /**
  * @swagger

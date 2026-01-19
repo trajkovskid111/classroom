@@ -215,3 +215,61 @@ exports.getStats = asyncHandler(async (req, res) => {
     data: stats
   });
 });
+
+/**
+ * @desc    Join classroom by invite code (Student)
+ * @route   POST /api/v1/classrooms/join
+ * @access  Private/Student
+ */
+exports.joinClassroom = asyncHandler(async (req, res) => {
+  const { inviteCode } = req.body;
+  const studentId = req.user._id;
+
+  const classroom = await classroomService.joinClassroom(inviteCode, studentId);
+
+  res.status(200).json({
+    success: true,
+    message: 'Successfully joined classroom',
+    data: classroom
+  });
+});
+
+/**
+ * @desc    Leave a classroom (Student)
+ * @route   POST /api/v1/classrooms/:id/leave
+ * @access  Private/Student
+ */
+exports.leaveClassroom = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const studentId = req.user._id;
+
+  const result = await classroomService.leaveClassroom(id, studentId);
+
+  res.status(200).json({
+    success: true,
+    message: result.message
+  });
+});
+
+/**
+ * @desc    Get all enrolled classrooms (Student)
+ * @route   GET /api/v1/classrooms/enrolled
+ * @access  Private/Student
+ */
+exports.getEnrolledClassrooms = asyncHandler(async (req, res) => {
+  const studentId = req.user._id;
+  const { search, status = 'active' } = req.query;
+
+  const classrooms = await classroomService.getClassroomsForUser(
+    studentId,
+    'student',
+    { search, status }
+  );
+
+  res.status(200).json({
+    success: true,
+    message: 'Enrolled classrooms retrieved successfully',
+    count: classrooms.length,
+    data: classrooms
+  });
+});

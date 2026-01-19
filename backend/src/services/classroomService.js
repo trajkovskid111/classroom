@@ -46,9 +46,15 @@ class ClassroomService {
    * Get classroom by ID
    */
   async getClassroomById(classroomId, userId, role) {
-    const classroom = await Classroom.findById(classroomId)
-      .populate('owner', 'firstName lastName email avatar')
-      .populate('students', 'firstName lastName email avatar');
+    let query = Classroom.findById(classroomId)
+      .populate('owner', 'firstName lastName email avatar');
+
+    // For students, don't expose invite code
+    if (role === 'student') {
+      query = query.select('-inviteCode');
+    }
+
+    const classroom = await query.populate('students', 'firstName lastName email avatar');
 
     if (!classroom) {
       throw new NotFoundError('Classroom not found');
@@ -274,6 +280,77 @@ class ClassroomService {
         email: s.email
       }))
     };
+  }
+
+  /**
+   * Join classroom by invite code
+   */
+  async joinClassroom(inviteCode, studentId) {
+    const classroom = await Classroom.findOne({ inviteCode })
+      .populate('owner', 'firstName lastName email');
+
+    if (!classroom) {
+      throw new NotFoundError('Invalid invite code');
+    }
+
+    if (classroom.isArchived) {
+      throw new BadRequestError('Cannot join an archived classroom');
+    }
+
+    // Check if student is already enrolled
+    if (classroom.isStudentEnrolled(studentId)) {
+      throw new BadRequestError('You are already enrolled in this classroom');
+    }
+
+    // Add student to classroom
+    classroom.students.push(studentId);
+    await classroom.save();
+
+    return classroom;
+  }
+
+  /**
+   * Leave classroom
+   */
+  async leaveClassroom(classroomId, studentId) {
+    const classroom = await Classroom.findById(classroomId);
+
+    if (!classroom) {
+      throw new NotFoundError('Classroom not found');
+    }
+
+    // Check if student is enrolled
+    if (!classroom.isStudentEnrolled(studentId)) {
+      throw new BadRequestError('You are not enrolled in this classroom');
+    }
+
+    // Remove student from classroom
+    classroom.students = classroom.students.filter(
+      id => id.toString() !== studentId.toString()
+    );
+    await classroom.save();
+
+    return { message: 'Successfully left classroom' };
+  }
+
+  /**
+   * Get classroom details for student
+   */
+  async getClassroomForStudent(classroomId, studentId) {
+    const classroom = await Classroom.findById(classroomId)
+      .populate('owner', 'firstName lastName email avatar')
+      .select('-inviteCode'); // Don't expose invite code to students
+
+    if (!classroom) {
+      throw new NotFoundError('Classroom not found');
+    }
+
+    // Check if student is enrolled
+    if (!classroom.isStudentEnrolled(studentId)) {
+      throw new ForbiddenError('You are not enrolled in this classroom');
+    }
+
+    return classroom;
   }
 }
 

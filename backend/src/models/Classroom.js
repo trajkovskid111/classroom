@@ -205,7 +205,10 @@ classroomSchema.methods.removeStudent = async function(studentId) {
  * Check if user is enrolled
  */
 classroomSchema.methods.isStudentEnrolled = function(studentId) {
-  return this.students.some(id => id.toString() === studentId.toString());
+  return this.students.some(student => {
+    const id = student._id || student;
+    return id.toString() === studentId.toString();
+  });
 };
 
 /**
