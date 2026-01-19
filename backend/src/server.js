@@ -18,8 +18,10 @@ if (!process.env.MONGODB_URI) {
 }
 validateEnv();
 
-// Connect to database
-connectDB();
+// Connect to database only if this file is run directly
+if (require.main === module) {
+  connectDB();
+}
 
 // Initialize Express app
 const app = express();
@@ -83,6 +85,7 @@ app.get('/health', (req, res) => {
 app.use('/api/v1/auth', require('./routes/authRoutes'));
 app.use('/api/v1/users', require('./routes/userRoutes'));
 app.use('/api/v1/classrooms', require('./routes/classroomRoutes'));
+app.use('/api/v1/assignments', require('./routes/assignmentRoutes'));
 app.use('/api/v1/example', require('./routes/exampleRoutes'));
 app.get('/api/v1', (req, res) => {
   res.json({
@@ -92,7 +95,8 @@ app.get('/api/v1', (req, res) => {
       health: '/health',
       auth: '/api/v1/auth',
       users: '/api/v1/users',
-      classrooms: '/api/v1/classrooms'
+      classrooms: '/api/v1/classrooms',
+      assignments: '/api/v1/assignments'
     }
   });
 });
@@ -105,26 +109,35 @@ app.use((req, res, next) => {
 // Global error handler (must be last)
 app.use(errorHandler);
 
-// Start server
-const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT} in ${process.env.NODE_ENV} mode`);
-});
+// Start server function for production use
+const startServer = () => {
+  const PORT = process.env.PORT || 5000;
+  const server = app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT} in ${process.env.NODE_ENV} mode`);
+  });
 
-// Handle unhandled rejections
-process.on('unhandledRejection', (err) => {
-  console.error('UNHANDLED REJECTION! 💥 Shutting down...');
-  console.error(err.name, err.message);
-  server.close(() => {
+  // Handle unhandled rejections
+  process.on('unhandledRejection', (err) => {
+    console.error('UNHANDLED REJECTION! 💥 Shutting down...');
+    console.error(err.name, err.message);
+    server.close(() => {
+      process.exit(1);
+    });
+  });
+
+  // Handle uncaught exceptions
+  process.on('uncaughtException', (err) => {
+    console.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+    console.error(err.name, err.message);
     process.exit(1);
   });
-});
 
-// Handle uncaught exceptions
-process.on('uncaughtException', (err) => {
-  console.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
-  console.error(err.name, err.message);
-  process.exit(1);
-});
+  return server;
+};
+
+// Start server only if this file is run directly
+if (require.main === module) {
+  startServer();
+}
 
 module.exports = app;

@@ -25,9 +25,9 @@ beforeAll(async () => {
   }
 });
 
-// Global teardown - close connection after all tests
+// Global teardown - close database connection after all tests
 afterAll(async () => {
-  // Only close if connected
+  // Only close database if connected
   if (mongoose.connection.readyState !== 0) {
     await mongoose.connection.close();
   }

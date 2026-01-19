@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const classroomController = require('../controllers/classroomController');
+const assignmentController = require('../controllers/assignmentController');
 const { protect, professorOnly, studentOnly } = require('../middleware/authMiddleware');
 const validate = require('../middleware/validate');
 const {
@@ -10,6 +11,7 @@ const {
   joinClassroomRules,
   classroomIdParam
 } = require('../validators/classroomValidator');
+const { classroomIdParam: assignmentClassroomIdParam } = require('../validators/assignmentValidator');
 
 /**
  * @swagger
@@ -348,6 +350,25 @@ router.get(
   classroomIdParam,
   validate,
   classroomController.getStats
+);
+
+// Assignment routes
+router.get(
+  '/:classroomId/assignments',
+  protect,
+  professorOnly,
+  assignmentClassroomIdParam,
+  validate,
+  assignmentController.getClassroomAssignments
+);
+
+router.get(
+  '/:classroomId/topics',
+  protect,
+  professorOnly,
+  assignmentClassroomIdParam,
+  validate,
+  assignmentController.getTopics
 );
 
 module.exports = router;
