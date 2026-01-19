@@ -1,32 +1,18 @@
 const request = require('supertest');
 const app = require('../server');
 const User = require('../models/User');
-const connectDB = require('../config/database');
-const { closeDatabase, clearDatabase } = require('../utils/dbUtils');
 
 describe('Authentication', () => {
-  beforeAll(async () => {
-    await connectDB();
-  });
-
-  afterAll(async () => {
-    try {
-      await clearDatabase();
-    } catch (error) {
-      // Ignore clearDatabase errors in non-test environments
-      console.log('Clear database skipped:', error.message);
-    }
-    await closeDatabase();
-  });
-
-  afterEach(async () => {
+  beforeEach(async () => {
+    // Clean up before each test to ensure isolation
     await User.deleteMany({});
   });
 
   describe('POST /api/v1/auth/register', () => {
     test('should register a new user', async () => {
+      const timestamp = Date.now();
       const userData = {
-        email: 'test@example.com',
+        email: `test${timestamp}@example.com`,
         password: 'Test123!',
         firstName: 'John',
         lastName: 'Doe',
@@ -45,8 +31,9 @@ describe('Authentication', () => {
     });
 
     test('should not register user with existing email', async () => {
+      const timestamp = Date.now();
       const userData = {
-        email: 'test@example.com',
+        email: `test${timestamp}@example.com`,
         password: 'Test123!',
         firstName: 'John',
         lastName: 'Doe',
@@ -66,8 +53,9 @@ describe('Authentication', () => {
 
   describe('POST /api/v1/auth/login', () => {
     test('should login with valid credentials', async () => {
+      const timestamp = Date.now();
       const userData = {
-        email: 'test@example.com',
+        email: `test${timestamp}@example.com`,
         password: 'Test123!',
         firstName: 'John',
         lastName: 'Doe',
@@ -89,8 +77,9 @@ describe('Authentication', () => {
     });
 
     test('should not login with invalid password', async () => {
+      const timestamp = Date.now();
       const userData = {
-        email: 'test@example.com',
+        email: `test${timestamp}@example.com`,
         password: 'Test123!',
         firstName: 'John',
         lastName: 'Doe',
