@@ -25,36 +25,38 @@ const ALLOWED_EXTENSIONS = [
 // Configure storage
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    let uploadPath = 'uploads/';
-
-    // Determine upload directory based on upload type
-    if (req.uploadType === 'assignment') {
-      const { classroomId, assignmentId } = req.uploadContext || {};
-      uploadPath = path.join('uploads', 'classrooms', classroomId, 'assignments', assignmentId);
-    } else if (req.uploadType === 'submission') {
-      const { classroomId, studentId } = req.uploadContext || {};
-      uploadPath = path.join('uploads', 'classrooms', classroomId, 'submissions', studentId);
-    } else if (req.uploadType === 'classroom') {
-      const { classroomId } = req.uploadContext || {};
-      uploadPath = path.join('uploads', 'classrooms', classroomId);
+    const { contextType, contextId } = req.body;
+    
+    // Prevent path traversal
+    const sanitizedContext = contextType.replace(/[^a-z]/gi, '');
+    const sanitizedId = contextId.replace(/[^a-zA-Z0-9]/g, '');
+    
+    let uploadPath = path.join(__dirname, '../../uploads');
+    
+    if (sanitizedContext === 'assignment') {
+      uploadPath = path.join(uploadPath, 'assignments', sanitizedId);
+    } else if (sanitizedContext === 'submission') {
+      uploadPath = path.join(uploadPath, 'submissions', sanitizedId);
+    } else {
+      uploadPath = path.join(uploadPath, 'temp');
     }
-
+    
     // Create directory if it doesn't exist
     fs.mkdirSync(uploadPath, { recursive: true });
-
+    
     cb(null, uploadPath);
   },
   filename: function (req, file, cb) {
-    // Generate unique filename
-    const uniqueSuffix = crypto.randomBytes(8).toString('hex');
-    const timestamp = Date.now();
-    const ext = path.extname(file.originalname);
-    const basename = path.basename(file.originalname, ext)
-      .replace(/[^a-zA-Z0-9]/g, '_')
-      .substring(0, 50);
-
-    const filename = `${basename}_${timestamp}_${uniqueSuffix}${ext}`;
-    cb(null, filename);
+    // Sanitize filename to prevent path traversal
+    const sanitizedFilename = file.originalname
+      .replace(/\.\./g, '')
+      .replace(/[^a-zA-Z0-9.-]/g, '_');
+    
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(sanitizedFilename);
+    const basename = path.basename(sanitizedFilename, ext);
+    
+    cb(null, `${basename}-${uniqueSuffix}${ext}`);
   }
 });
 

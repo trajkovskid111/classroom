@@ -26,19 +26,19 @@ const fileSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  contextType: {
+    type: String,
+    enum: ['assignment', 'submission'],
+    required: true
+  },
+  contextId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    refPath: 'contextType'
+  },
   assignment: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Assignment',
-    required: true
-  },
-  classroom: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Classroom',
-    required: true
-  },
-  type: {
-    type: String,
-    enum: ['assignment', 'submission'],
     required: true
   },
   uploadedAt: {
@@ -48,8 +48,8 @@ const fileSchema = new mongoose.Schema({
 });
 
 // Index for efficient queries
-fileSchema.index({ assignment: 1, type: 1 });
-fileSchema.index({ classroom: 1 });
+fileSchema.index({ assignment: 1, contextType: 1 });
+fileSchema.index({ contextId: 1, contextType: 1 });
 fileSchema.index({ uploadedBy: 1 });
 
 // Virtual for file URL (would be used in production with proper file serving)

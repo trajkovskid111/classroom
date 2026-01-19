@@ -1,155 +1,194 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const { SuccessResponse } = require('../utils/responseFormatter');
 const fileService = require('../services/fileService');
+const { BadRequestError, NotFoundError } = require('../utils/customErrors');
 
 /**
- * Upload files for an assignment
+ * @swagger
+ * /api/v1/files/upload:
+ *   post:
+ *     summary: Upload file
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - file
+ *               - contextType
+ *               - contextId
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *               contextType:
+ *                 type: string
+ *                 enum: [assignment, submission]
+ *               contextId:
+ *                 type: string
+ *               assignmentId:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: File uploaded successfully
  */
-exports.uploadAssignmentFiles = asyncHandler(async (req, res) => {
-  const { assignmentId } = req.params;
-  const files = req.files;
-  const userId = req.user._id;
-
-  if (!files || files.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: 'No files provided'
-    });
+exports.uploadFile = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw new BadRequestError('No file uploaded');
   }
 
-  const uploadedFiles = await fileService.uploadAssignmentFiles(
-    assignmentId,
-    files,
-    userId
+  const { contextType, contextId, assignmentId } = req.body;
+
+  const file = await fileService.uploadFile(
+    req.file,
+    req.user._id,
+    { contextType, contextId, assignmentId }
   );
 
-  new SuccessResponse(
-    'Files uploaded successfully',
-    { files: uploadedFiles }
-  ).send(res);
+  new SuccessResponse('File uploaded successfully', file, 201).send(res);
 });
 
 /**
- * Upload files for a submission
+ * @swagger
+ * /api/v1/files/{id}:
+ *   get:
+ *     summary: Get file details
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
  */
-exports.uploadSubmissionFiles = asyncHandler(async (req, res) => {
-  const { assignmentId } = req.params;
-  const files = req.files;
-  const userId = req.user._id;
-
-  if (!files || files.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: 'No files provided'
-    });
-  }
-
-  const uploadedFiles = await fileService.uploadSubmissionFiles(
-    assignmentId,
-    files,
-    userId
+exports.getFile = asyncHandler(async (req, res) => {
+  const file = await fileService.getFileById(
+    req.params.id,
+    req.user._id,
+    req.user.role
   );
 
-  new SuccessResponse(
-    'Submission files uploaded successfully',
-    { files: uploadedFiles }
-  ).send(res);
+  new SuccessResponse('File retrieved successfully', file).send(res);
 });
 
 /**
- * Download a file
+ * @swagger
+ * /api/v1/files/{id}/download:
+ *   get:
+ *     summary: Download file
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
  */
 exports.downloadFile = asyncHandler(async (req, res) => {
-  const { fileId } = req.params;
-  const userId = req.user._id;
+  const file = await fileService.getFileById(
+    req.params.id,
+    req.user._id,
+    req.user.role
+  );
 
-  const file = await fileService.getFileById(fileId, userId);
-
-  // Check if file exists on disk
+  // Check if file exists on filesystem
   const fs = require('fs');
   if (!fs.existsSync(file.path)) {
-    return res.status(404).json({
-      success: false,
-      message: 'File not found on disk'
-    });
+    throw new NotFoundError('File not found on server');
   }
 
-  // Set headers for file download
+  // Set headers for download
   res.setHeader('Content-Type', file.mimetype);
   res.setHeader('Content-Disposition', `attachment; filename="${file.originalName}"`);
   res.setHeader('Content-Length', file.size);
 
-  // Stream the file
+  // Stream file
   const fileStream = fs.createReadStream(file.path);
   fileStream.pipe(res);
-
-  fileStream.on('error', (error) => {
-    console.error('Error streaming file:', error);
-    if (!res.headersSent) {
-      res.status(500).json({
-        success: false,
-        message: 'Error downloading file'
-      });
-    }
-  });
 });
 
 /**
- * Get file metadata
+ * @swagger
+ * /api/v1/files/{id}/token:
+ *   get:
+ *     summary: Generate download token
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
  */
-exports.getFile = asyncHandler(async (req, res) => {
-  const { fileId } = req.params;
-  const userId = req.user._id;
+exports.generateDownloadToken = asyncHandler(async (req, res) => {
+  // Verify access first
+  await fileService.getFileById(req.params.id, req.user._id, req.user.role);
 
-  const file = await fileService.getFileById(fileId, userId);
+  const tokenData = fileService.generateDownloadToken(req.params.id, req.user._id);
 
-  new SuccessResponse('File retrieved successfully', { file }).send(res);
+  new SuccessResponse('Download token generated', tokenData).send(res);
 });
 
 /**
- * Get all files for an assignment
- */
-exports.getAssignmentFiles = asyncHandler(async (req, res) => {
-  const { assignmentId } = req.params;
-  const userId = req.user._id;
-
-  const files = await fileService.getAssignmentFiles(assignmentId, userId);
-
-  new SuccessResponse('Assignment files retrieved successfully', { files }).send(res);
-});
-
-/**
- * Get submission files for an assignment (professor only)
- */
-exports.getSubmissionFiles = asyncHandler(async (req, res) => {
-  const { assignmentId } = req.params;
-  const userId = req.user._id;
-
-  const files = await fileService.getSubmissionFiles(assignmentId, userId);
-
-  new SuccessResponse('Submission files retrieved successfully', { files }).send(res);
-});
-
-/**
- * Delete a file
+ * @swagger
+ * /api/v1/files/{id}:
+ *   delete:
+ *     summary: Delete file
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
  */
 exports.deleteFile = asyncHandler(async (req, res) => {
-  const { fileId } = req.params;
-  const userId = req.user._id;
+  const result = await fileService.deleteFile(
+    req.params.id,
+    req.user._id,
+    req.user.role
+  );
 
-  const result = await fileService.deleteFileById(fileId, userId);
-
-  new SuccessResponse(result.message).send(res);
+  new SuccessResponse(result.message, null).send(res);
 });
 
 /**
- * Get file statistics for a classroom
+ * @swagger
+ * /api/v1/assignments/{id}/files:
+ *   get:
+ *     summary: Get assignment files
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
  */
-exports.getClassroomFileStats = asyncHandler(async (req, res) => {
-  const { classroomId } = req.params;
-  const userId = req.user._id;
+exports.getAssignmentFiles = asyncHandler(async (req, res) => {
+  const files = await fileService.getAssignmentFiles(
+    req.params.id,
+    req.user._id,
+    req.user.role
+  );
 
-  const stats = await fileService.getClassroomFileStats(classroomId, userId);
+  new SuccessResponse('Assignment files retrieved', files).send(res);
+});
 
-  new SuccessResponse('File statistics retrieved successfully', { stats }).send(res);
+/**
+ * @swagger
+ * /api/v1/submissions/{id}/files:
+ *   get:
+ *     summary: Get submission files
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
+ */
+exports.getSubmissionFiles = asyncHandler(async (req, res) => {
+  const files = await fileService.getSubmissionFiles(
+    req.params.id,
+    req.user._id,
+    req.user.role
+  );
+
+  new SuccessResponse('Submission files retrieved', files).send(res);
+});
+
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/files/stats:
+ *   get:
+ *     summary: Get file statistics for classroom
+ *     tags: [Files]
+ *     security:
+ *       - bearerAuth: []
+ */
+exports.getFileStats = asyncHandler(async (req, res) => {
+  const stats = await fileService.getFileStats(req.params.id, req.user._id);
+
+  new SuccessResponse('File statistics retrieved', stats).send(res);
 });
