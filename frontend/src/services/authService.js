@@ -4,9 +4,13 @@ const authService = {
   // Register new user
   register: async (userData) => {
     const response = await api.post('/auth/register', userData);
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
+    // Backend returns { data: { user, accessToken, refreshToken } }
+    if (response.data?.accessToken) {
+      localStorage.setItem('token', response.data.accessToken);
       localStorage.setItem('user', JSON.stringify(response.data.user));
+      if (response.data.refreshToken) {
+        localStorage.setItem('refreshToken', response.data.refreshToken);
+      }
     }
     return response;
   },
@@ -14,9 +18,13 @@ const authService = {
   // Login user
   login: async ({ email, password, rememberMe = false }) => {
     const response = await api.post('/auth/login', { email, password, rememberMe });
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
+    // Backend returns { data: { user, accessToken, refreshToken } }
+    if (response.data?.accessToken) {
+      localStorage.setItem('token', response.data.accessToken);
       localStorage.setItem('user', JSON.stringify(response.data.user));
+      if (response.data.refreshToken) {
+        localStorage.setItem('refreshToken', response.data.refreshToken);
+      }
     }
     return response;
   },

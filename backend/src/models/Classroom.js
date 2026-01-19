@@ -215,7 +215,9 @@ classroomSchema.methods.isStudentEnrolled = function(studentId) {
  * Check if user is owner
  */
 classroomSchema.methods.isOwner = function(userId) {
-  return this.owner.toString() === userId.toString();
+  // Handle both populated and unpopulated owner
+  const ownerId = this.owner._id || this.owner;
+  return ownerId.toString() === userId.toString();
 };
 
 /**

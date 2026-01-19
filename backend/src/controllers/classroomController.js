@@ -8,7 +8,7 @@ const { classroomResponse, classroomListResponse } = require('../utils/classroom
  * @access  Private/Professor
  */
 exports.createClassroom = asyncHandler(async (req, res) => {
-  const classroom = await classroomService.createClassroom(req.user.id, req.body);
+  const classroom = await classroomService.createClassroom(req.user._id, req.body);
 
   res.status(201).json({
     success: true,
@@ -25,7 +25,7 @@ exports.getClassrooms = asyncHandler(async (req, res) => {
   const { status, search } = req.query;
 
   const classrooms = await classroomService.getClassroomsForUser(
-    req.user.id,
+    req.user._id,
     req.user.role,
     { status, search }
   );
@@ -45,7 +45,7 @@ exports.getClassrooms = asyncHandler(async (req, res) => {
 exports.getClassroom = asyncHandler(async (req, res) => {
   const classroom = await classroomService.getClassroomById(
     req.params.id,
-    req.user.id,
+    req.user._id,
     req.user.role
   );
 
@@ -63,7 +63,7 @@ exports.getClassroom = asyncHandler(async (req, res) => {
 exports.updateClassroom = asyncHandler(async (req, res) => {
   const classroom = await classroomService.updateClassroom(
     req.params.id,
-    req.user.id,
+    req.user._id,
     req.body
   );
 
@@ -79,7 +79,7 @@ exports.updateClassroom = asyncHandler(async (req, res) => {
  * @access  Private/Professor (Owner only)
  */
 exports.deleteClassroom = asyncHandler(async (req, res) => {
-  const result = await classroomService.deleteClassroom(req.params.id, req.user.id);
+  const result = await classroomService.deleteClassroom(req.params.id, req.user._id);
 
   res.json({
     success: true,
@@ -93,7 +93,7 @@ exports.deleteClassroom = asyncHandler(async (req, res) => {
  * @access  Private/Professor (Owner only)
  */
 exports.archiveClassroom = asyncHandler(async (req, res) => {
-  const classroom = await classroomService.archiveClassroom(req.params.id, req.user.id);
+  const classroom = await classroomService.archiveClassroom(req.params.id, req.user._id);
 
   res.json({
     success: true,
@@ -107,7 +107,7 @@ exports.archiveClassroom = asyncHandler(async (req, res) => {
  * @access  Private/Professor (Owner only)
  */
 exports.unarchiveClassroom = asyncHandler(async (req, res) => {
-  const classroom = await classroomService.unarchiveClassroom(req.params.id, req.user.id);
+  const classroom = await classroomService.unarchiveClassroom(req.params.id, req.user._id);
 
   res.json({
     success: true,
@@ -121,7 +121,7 @@ exports.unarchiveClassroom = asyncHandler(async (req, res) => {
  * @access  Private/Professor (Owner only)
  */
 exports.regenerateInviteCode = asyncHandler(async (req, res) => {
-  const result = await classroomService.regenerateInviteCode(req.params.id, req.user.id);
+  const result = await classroomService.regenerateInviteCode(req.params.id, req.user._id);
 
   res.json({
     success: true,
@@ -138,7 +138,7 @@ exports.addStudent = asyncHandler(async (req, res) => {
   const classroom = await classroomService.addStudent(
     req.params.id,
     req.body.email,
-    req.user.id
+    req.user._id
   );
 
   res.json({
@@ -158,7 +158,7 @@ exports.removeStudent = asyncHandler(async (req, res) => {
   const classroom = await classroomService.removeStudent(
     req.params.id,
     req.params.studentId,
-    req.user.id
+    req.user._id
   );
 
   res.json({
@@ -175,7 +175,7 @@ exports.removeStudent = asyncHandler(async (req, res) => {
  * @access  Private/Professor (Owner only)
  */
 exports.getStudents = asyncHandler(async (req, res) => {
-  const students = await classroomService.getClassroomStudents(req.params.id, req.user.id);
+  const students = await classroomService.getClassroomStudents(req.params.id, req.user._id);
 
   res.json({
     success: true,
@@ -192,7 +192,7 @@ exports.getStudents = asyncHandler(async (req, res) => {
 exports.updateSettings = asyncHandler(async (req, res) => {
   const settings = await classroomService.updateSettings(
     req.params.id,
-    req.user.id,
+    req.user._id,
     req.body
   );
 
@@ -208,7 +208,7 @@ exports.updateSettings = asyncHandler(async (req, res) => {
  * @access  Private/Professor (Owner only)
  */
 exports.getStats = asyncHandler(async (req, res) => {
-  const stats = await classroomService.getClassroomStats(req.params.id, req.user.id);
+  const stats = await classroomService.getClassroomStats(req.params.id, req.user._id);
 
   res.json({
     success: true,

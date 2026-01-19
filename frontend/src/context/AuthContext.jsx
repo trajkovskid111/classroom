@@ -16,13 +16,13 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password, rememberMe = false) => {
     const response = await authService.login({ email, password, rememberMe });
-    setUser(response.data.user);
+    setUser(response.data?.user || response.user);
     return response;
   };
 
   const register = async (userData) => {
     const response = await authService.register(userData);
-    setUser(response.data.user);
+    setUser(response.data?.user || response.user);
     return response;
   };
 

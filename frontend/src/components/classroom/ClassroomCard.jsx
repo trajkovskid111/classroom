@@ -1,0 +1,91 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Book, Users, Archive } from 'lucide-react';
+
+const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(`/classrooms/${classroom.id}`);
+  };
+
+  const handleArchive = (e) => {
+    e.stopPropagation();
+    onArchive?.(classroom.id);
+  };
+
+  const handleDelete = (e) => {
+    e.stopPropagation();
+    if (window.confirm(`Delete "${classroom.name}"? This cannot be undone.`)) {
+      onDelete?.(classroom.id);
+    }
+  };
+
+  return (
+    <div
+      className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer overflow-hidden"
+      onClick={handleClick}
+    >
+      {/* Cover */}
+      <div
+        className="h-24 flex items-end p-4"
+        style={{ backgroundColor: classroom.coverColor || '#1976d2' }}
+      >
+        <h3 className="text-white text-xl font-bold truncate">
+          {classroom.name}
+        </h3>
+      </div>
+
+      {/* Content */}
+      <div className="p-4">
+        <div className="flex items-center gap-2 text-gray-600 text-sm mb-2">
+          <Book className="w-4 h-4" />
+          <span className="truncate">{classroom.subject || 'No subject'}</span>
+        </div>
+
+        {classroom.section && (
+          <div className="text-gray-500 text-sm mb-2">
+            Section: {classroom.section}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 text-gray-600 text-sm mb-3">
+          <Users className="w-4 h-4" />
+          <span>{classroom.studentCount || 0} students</span>
+        </div>
+
+        {classroom.isArchived && (
+          <div className="flex items-center gap-1 text-amber-600 text-sm mb-3">
+            <Archive className="w-4 h-4" />
+            <span>Archived</span>
+          </div>
+        )}
+
+        {role === 'professor' && (
+          <div className="flex gap-2 pt-3 border-t">
+            <button
+              onClick={handleArchive}
+              className="flex-1 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded"
+            >
+              {classroom.isArchived ? 'Unarchive' : 'Archive'}
+            </button>
+            <button
+              onClick={handleDelete}
+              className="flex-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded"
+            >
+              Delete
+            </button>
+          </div>
+        )}
+
+        {role === 'professor' && (
+          <div className="mt-2 text-xs text-gray-500">
+            Owner: {classroom.owner?.firstName} {classroom.owner?.lastName}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ClassroomCard;

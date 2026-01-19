@@ -34,10 +34,10 @@ api.interceptors.response.use(
       const { status, data } = error.response;
 
       if (status === 401) {
-        // Unauthorized - clear token and redirect to login
+        // Unauthorized - clear token but don't auto-redirect
+        // Let the component handle the error and redirect if needed
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = '/login';
       }
 
       return Promise.reject(data);

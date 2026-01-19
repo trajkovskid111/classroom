@@ -17,6 +17,13 @@ import ProfessorDashboard from './pages/dashboard/ProfessorDashboard';
 import StudentDashboard from './pages/dashboard/StudentDashboard';
 import NotFound from './pages/NotFound';
 
+// Classroom pages
+import ClassroomList from './pages/professor/ClassroomList';
+import CreateClassroom from './pages/professor/CreateClassroom';
+import EnrolledClassrooms from './pages/student/EnrolledClassrooms';
+import JoinClassroom from './pages/student/JoinClassroom';
+import ClassroomView from './pages/classroom/ClassroomView';
+
 function App() {
 
   return (
@@ -36,12 +43,19 @@ function App() {
             {/* Professor routes */}
             <Route element={<ProtectedRoute requiredRole="professor" />}>
               <Route path="/professor/dashboard" element={<Layout><ProfessorDashboard /></Layout>} />
+              <Route path="/classrooms" element={<Layout><ClassroomList /></Layout>} />
+              <Route path="/classrooms/create" element={<Layout><CreateClassroom /></Layout>} />
             </Route>
 
             {/* Student routes */}
             <Route element={<ProtectedRoute requiredRole="student" />}>
               <Route path="/student/dashboard" element={<Layout><StudentDashboard /></Layout>} />
+              <Route path="/enrolled" element={<Layout><EnrolledClassrooms /></Layout>} />
+              <Route path="/classrooms/join" element={<Layout><JoinClassroom /></Layout>} />
             </Route>
+
+            {/* Shared classroom routes */}
+            <Route path="/classrooms/:id" element={<Layout><ClassroomView /></Layout>} />
 
             {/* Redirect based on role */}
             <Route path="/dashboard" element={<RoleBasedRedirect />} />
