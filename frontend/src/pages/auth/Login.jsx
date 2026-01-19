@@ -1,93 +1,154 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { AlertCircle } from 'lucide-react';
+import * as Checkbox from '@radix-ui/react-checkbox';
+import { CheckIcon } from '@radix-ui/react-icons';
+import { loginSchema } from '../../utils/validationSchemas';
 import { useAuth } from '../../hooks/useAuth';
+import FormField from '../../components/ui/FormField';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
 
 const Login = () => {
-  const [formData, setFormData] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+  const [serverError, setServerError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const from = location.state?.from?.pathname || '/dashboard';
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+      rememberMe: false
+    }
+  });
 
+  const onSubmit = async (data) => {
     try {
-      await login(formData);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.message || 'Login failed. Please try again.');
+      setIsLoading(true);
+      setServerError('');
+
+      await login(data.email, data.password, data.rememberMe);
+      navigate(from, { replace: true });
+    } catch (error) {
+      setServerError(error.response?.data?.message || 'Login failed. Please try again.');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
-        <div className="bg-white shadow-md rounded-lg p-8">
-          <h1 className="text-3xl font-bold text-center text-gray-900 mb-6">
-            Sign In
-          </h1>
+        {/* Header */}
+        <div>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            Sign in to your account
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            Or{' '}
+            <Link
+              to="/register"
+              className="font-medium text-blue-600 hover:text-blue-500"
+            >
+              create a new account
+            </Link>
+          </p>
+        </div>
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md mb-4">
-              {error}
+        {/* Form */}
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
+          {/* Server Error Alert */}
+          {serverError && (
+            <div className="bg-red-50 border border-red-200 rounded-md p-4 flex items-start">
+              <AlertCircle className="h-5 w-5 text-red-600 mr-3 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-red-800">{serverError}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                autoFocus
-                value={formData.email}
-                onChange={handleChange}
-                className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={formData.password}
-                onChange={handleChange}
-                className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          <div className="space-y-4">
+            {/* Email Field */}
+            <FormField
+              label="Email address"
+              error={errors.email?.message}
+              required
+              htmlFor="email"
             >
-              {loading ? 'Signing In...' : 'Sign In'}
-            </button>
-            <div className="text-center">
-              <Link to="/register" className="text-sm text-blue-600 hover:text-blue-500">
-                Don't have an account? Sign Up
-              </Link>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                error={errors.email}
+                {...register('email')}
+              />
+            </FormField>
+
+            {/* Password Field */}
+            <FormField
+              label="Password"
+              error={errors.password?.message}
+              required
+              htmlFor="password"
+            >
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                error={errors.password}
+                {...register('password')}
+              />
+            </FormField>
+          </div>
+
+          {/* Remember Me & Forgot Password */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Checkbox.Root
+                id="rememberMe"
+                className="flex h-5 w-5 items-center justify-center rounded border border-gray-300 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
+                {...register('rememberMe')}
+              >
+                <Checkbox.Indicator>
+                  <CheckIcon className="h-4 w-4 text-white" />
+                </Checkbox.Indicator>
+              </Checkbox.Root>
+              <label
+                htmlFor="rememberMe"
+                className="text-sm text-gray-700 cursor-pointer"
+              >
+                Remember me
+              </label>
             </div>
-          </form>
-        </div>
+
+            <Link
+              to="/forgot-password"
+              className="text-sm font-medium text-blue-600 hover:text-blue-500"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          {/* Submit Button */}
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            isLoading={isLoading}
+            className="w-full"
+          >
+            Sign in
+          </Button>
+        </form>
       </div>
     </div>
   );

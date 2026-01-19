@@ -14,8 +14,8 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  const login = async (credentials) => {
-    const response = await authService.login(credentials);
+  const login = async (email, password, rememberMe = false) => {
+    const response = await authService.login({ email, password, rememberMe });
     setUser(response.data.user);
     return response;
   };
