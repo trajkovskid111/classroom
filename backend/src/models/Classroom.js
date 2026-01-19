@@ -108,6 +108,18 @@ classroomSchema.index({ owner: 1, status: 1 });
 classroomSchema.index({ students: 1, status: 1 });
 classroomSchema.index({ createdAt: -1 });
 
+// Pre-remove hook for cleanup
+const fileOrganization = require('../utils/fileOrganization');
+classroomSchema.pre('deleteOne', { document: true, query: false }, async function(next) {
+  try {
+    // Delete all classroom files
+    await fileOrganization.deleteClassroomFiles(this._id);
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Virtual for student count
 classroomSchema.virtual('studentCount').get(function() {
   return this.students ? this.students.length : 0;

@@ -189,6 +189,7 @@ describe('File API Tests', () => {
         uploadedBy: professor._id,
         contextType: 'assignment',
         contextId: assignment._id,
+        classroom: classroom._id,
         assignment: assignment._id
       });
     });

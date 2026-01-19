@@ -126,6 +126,18 @@ assignmentSchema.index({ classroom: 1, dueDate: 1 });
 assignmentSchema.index({ classroom: 1, topic: 1 });
 assignmentSchema.index({ dueDate: 1, status: 1 });
 
+// Pre-remove hook for cleanup
+const fileOrganization = require('../utils/fileOrganization');
+assignmentSchema.pre('deleteOne', { document: true, query: false }, async function(next) {
+  try {
+    // Delete all assignment files
+    await fileOrganization.deleteAssignmentFiles(this.classroom, this._id);
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Virtual for checking if assignment is overdue
 assignmentSchema.virtual('isOverdue').get(function() {
   if (!this.dueDate) return false;

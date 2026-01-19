@@ -36,6 +36,11 @@ const fileSchema = new mongoose.Schema({
     required: true,
     refPath: 'contextType'
   },
+  classroom: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Classroom',
+    required: true
+  },
   assignment: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Assignment',
@@ -51,6 +56,7 @@ const fileSchema = new mongoose.Schema({
 fileSchema.index({ assignment: 1, contextType: 1 });
 fileSchema.index({ contextId: 1, contextType: 1 });
 fileSchema.index({ uploadedBy: 1 });
+fileSchema.index({ classroom: 1, contextType: 1 });
 
 // Virtual for file URL (would be used in production with proper file serving)
 fileSchema.virtual('url').get(function() {

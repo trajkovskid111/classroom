@@ -5,6 +5,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const crypto = require('crypto');
 const { NotFoundError, ForbiddenError, BadRequestError } = require('../utils/customErrors');
+const storageQuotaService = require('./storageQuotaService');
 
 class FileService {
   /**
@@ -19,20 +20,30 @@ class FileService {
       throw new BadRequestError('Invalid context type');
     }
 
-    // Verify ownership/access
+    // Get classroom ID
+    let classroomId;
     if (contextType === 'assignment') {
-      const assignment = await Assignment.findById(contextId)
-        .populate('classroom');
-
+      const assignment = await Assignment.findById(contextId).populate('classroom');
       if (!assignment) {
         throw new NotFoundError('Assignment not found');
       }
+      classroomId = assignment.classroom._id;
 
       // Only professor can upload assignment files
       if (!assignment.classroom.owner.equals(userId)) {
         throw new ForbiddenError('Only classroom owner can upload assignment files');
       }
+    } else if (contextType === 'submission') {
+      // For submissions, assignmentId should be provided
+      const assignment = await Assignment.findById(assignmentId).populate('classroom');
+      if (!assignment) {
+        throw new NotFoundError('Assignment not found');
+      }
+      classroomId = assignment.classroom._id;
     }
+
+    // Check storage quota
+    await storageQuotaService.canUploadFile(classroomId, size);
 
     // Create file record
     const file = await File.create({
@@ -44,6 +55,7 @@ class FileService {
       uploadedBy: userId,
       contextType,
       contextId,
+      classroom: classroomId,
       assignment: assignmentId || contextId
     });
 

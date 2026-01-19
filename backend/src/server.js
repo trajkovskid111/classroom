@@ -22,7 +22,11 @@ validateEnv();
 
 // Connect to database only if this file is run directly
 if (require.main === module) {
-  connectDB();
+  connectDB().then(() => {
+    // Schedule file cleanup job after database connection
+    const { scheduleFileCleanup } = require('./jobs/fileCleanupJob');
+    scheduleFileCleanup();
+  });
 }
 
 // Initialize Express app
