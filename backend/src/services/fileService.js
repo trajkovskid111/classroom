@@ -12,7 +12,7 @@ class FileService {
    * Upload file with context (assignment or submission)
    */
   async uploadFile(fileData, userId, context) {
-    const { filename, path: filePath, mimetype, size, originalname } = fileData;
+    const { filename, path: tempFilePath, mimetype, size, originalname } = fileData;
     const { contextType, contextId, assignmentId } = context;
 
     // Validate context
@@ -20,8 +20,14 @@ class FileService {
       throw new BadRequestError('Invalid context type');
     }
 
-    // Get classroom ID
+    if (!contextId || contextId === 'undefined') {
+      throw new BadRequestError('Invalid context ID');
+    }
+
+    // Get classroom ID and determine final path
     let classroomId;
+    let finalPath;
+
     if (contextType === 'assignment') {
       const assignment = await Assignment.findById(contextId).populate('classroom');
       if (!assignment) {
@@ -33,6 +39,15 @@ class FileService {
       if (!assignment.classroom.owner.equals(userId)) {
         throw new ForbiddenError('Only classroom owner can upload assignment files');
       }
+
+      // Create assignment-specific directory
+      const assignmentDir = path.join(__dirname, '../../uploads/assignments', contextId);
+      try {
+        await fs.mkdir(assignmentDir, { recursive: true });
+      } catch (error) {
+        // Directory might already exist, continue
+      }
+      finalPath = path.join(assignmentDir, filename);
     } else if (contextType === 'submission') {
       // For submissions, assignmentId should be provided
       const assignment = await Assignment.findById(assignmentId).populate('classroom');
@@ -40,16 +55,32 @@ class FileService {
         throw new NotFoundError('Assignment not found');
       }
       classroomId = assignment.classroom._id;
+
+      // Create submission-specific directory
+      const submissionDir = path.join(__dirname, '../../uploads/submissions', contextId);
+      try {
+        await fs.mkdir(submissionDir, { recursive: true });
+      } catch (error) {
+        // Directory might already exist, continue
+      }
+      finalPath = path.join(submissionDir, filename);
     }
 
     // Check storage quota
     await storageQuotaService.canUploadFile(classroomId, size);
 
+    // Move file from temp to final location
+    try {
+      await fs.rename(tempFilePath, finalPath);
+    } catch (error) {
+      throw new BadRequestError('Failed to save file');
+    }
+
     // Create file record
     const file = await File.create({
       filename,
       originalName: originalname,
-      path: filePath,
+      path: finalPath,
       mimetype,
       size,
       uploadedBy: userId,
@@ -153,9 +184,17 @@ class FileService {
       throw new NotFoundError('Assignment not found');
     }
 
-    // Check access to assignment
-    const hasAccess = assignment.classroom.owner.toString() === userId ||
-                      assignment.classroom.isStudentEnrolled(userId);
+    // Professors can access files for assignments in their classrooms
+    // Students can access files for assignments in classrooms they're enrolled in
+    let hasAccess = false;
+
+    if (userRole === 'professor') {
+      // Professors have access to assignments in classrooms they own
+      hasAccess = assignment.classroom.owner.toString() === userId;
+    } else if (userRole === 'student') {
+      // Students have access to assignments in classrooms they're enrolled in
+      hasAccess = assignment.classroom.isStudentEnrolled(userId);
+    }
 
     if (!hasAccess) {
       throw new ForbiddenError('You do not have access to this assignment');

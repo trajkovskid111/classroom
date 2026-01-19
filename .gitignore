@@ -21,6 +21,7 @@ Thumbs.db
 .idea/
 
 # Uploads
+backend/uploads/
 uploads/*
 !uploads/.gitkeep
 !uploads/classrooms/.gitkeep

@@ -25,25 +25,9 @@ const ALLOWED_EXTENSIONS = [
 // Configure storage
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    const { contextType, contextId } = req.body;
-    
-    // Prevent path traversal
-    const sanitizedContext = contextType.replace(/[^a-z]/gi, '');
-    const sanitizedId = contextId.replace(/[^a-zA-Z0-9]/g, '');
-    
-    let uploadPath = path.join(__dirname, '../../uploads');
-    
-    if (sanitizedContext === 'assignment') {
-      uploadPath = path.join(uploadPath, 'assignments', sanitizedId);
-    } else if (sanitizedContext === 'submission') {
-      uploadPath = path.join(uploadPath, 'submissions', sanitizedId);
-    } else {
-      uploadPath = path.join(uploadPath, 'temp');
-    }
-    
-    // Create directory if it doesn't exist
+    // Use temporary upload directory - context-specific paths will be handled in controller
+    const uploadPath = path.join(__dirname, '../../uploads/temp');
     fs.mkdirSync(uploadPath, { recursive: true });
-    
     cb(null, uploadPath);
   },
   filename: function (req, file, cb) {

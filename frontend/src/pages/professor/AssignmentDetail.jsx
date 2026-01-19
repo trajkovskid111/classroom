@@ -1,33 +1,47 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, Clock, Users, FileText, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
 import { format } from 'date-fns';
 import assignmentService from '../../services/assignmentService';
-import { useAuth } from '../../hooks/useAuth';
+import fileService from '../../services/fileService';
+import FileUploader from '../../components/common/FileUploader';
+import FileList from '../../components/common/FileList';
 
 const AssignmentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [assignment, setAssignment] = useState(null);
+  const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchAssignment();
+  const loadFiles = useCallback(async () => {
+    try {
+      const filesResponse = await fileService.getAssignmentFiles(id);
+      setFiles(filesResponse.data);
+    } catch (err) {
+      console.error('Failed to load files:', err);
+    }
   }, [id]);
 
-  const fetchAssignment = async () => {
+  const fetchAssignment = useCallback(async () => {
     try {
       setLoading(true);
       const response = await assignmentService.getAssignment(id);
       setAssignment(response.data);
+      
+      // Load assignment files
+      await loadFiles();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load assignment');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, loadFiles]);
+
+  useEffect(() => {
+    fetchAssignment();
+  }, [id, fetchAssignment]);
 
   const handlePublishToggle = async () => {
     try {
@@ -60,6 +74,14 @@ const AssignmentDetail = () => {
     navigate(`/classrooms/${assignment.classroom.id}/assignments/create`, {
       state: { assignment }
     });
+  };
+
+  const handleUploadComplete = () => {
+    loadFiles();
+  };
+
+  const handleFileDeleted = (fileId) => {
+    setFiles((prev) => prev.filter((f) => f._id !== fileId));
   };
 
   if (loading) {
@@ -214,6 +236,31 @@ const AssignmentDetail = () => {
           </div>
         </div>
       )}
+
+      {/* Assignment Files */}
+      <div className="bg-white rounded-lg shadow p-6 mb-6">
+        <h2 className="text-xl font-semibold mb-4">Assignment Files</h2>
+        <FileList
+          files={files}
+          canDelete={true}
+          onFileDeleted={handleFileDeleted}
+        />
+      </div>
+
+      {/* Upload Files */}
+      <div className="bg-white rounded-lg shadow p-6 mb-6">
+        <h2 className="text-xl font-semibold mb-4">Upload Files</h2>
+        {assignment && assignment.id ? (
+          <FileUploader
+            contextType="assignment"
+            contextId={assignment.id}
+            assignmentId={assignment.id}
+            onUploadComplete={handleUploadComplete}
+          />
+        ) : (
+          <p className="text-gray-500">Loading assignment details...</p>
+        )}
+      </div>
 
       {/* Statistics */}
       <div className="bg-white rounded-lg shadow p-6">

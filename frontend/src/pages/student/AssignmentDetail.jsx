@@ -1,23 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, Clock, FileText, CheckCircle, AlertCircle, Upload } from 'lucide-react';
 import { format, isAfter } from 'date-fns';
 import assignmentService from '../../services/assignmentService';
-import { useAuth } from '../../hooks/useAuth';
 
 const AssignmentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [assignment, setAssignment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchAssignment();
-  }, [id]);
-
-  const fetchAssignment = async () => {
+  const fetchAssignment = useCallback(async () => {
     try {
       setLoading(true);
       const response = await assignmentService.getStudentAssignment(id);
@@ -27,7 +21,11 @@ const AssignmentDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchAssignment();
+  }, [id, fetchAssignment]);
 
   const getStatusInfo = () => {
     if (!assignment) return null;
