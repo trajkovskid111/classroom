@@ -11,9 +11,11 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 const { NotFoundError } = require('./utils/customErrors');
 
 // Load and validate environment
-dotenv.config({
-  override: true // Allow command line env vars to override .env
-});
+if (!process.env.MONGODB_URI) {
+  dotenv.config({
+    override: true // Allow command line env vars to override .env
+  });
+}
 validateEnv();
 
 // Connect to database

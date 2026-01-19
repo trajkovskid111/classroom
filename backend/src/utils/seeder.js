@@ -5,9 +5,9 @@ const connectDB = require('../config/database');
 // Load environment variables
 dotenv.config();
 
-// Import models (will be created in later tasks)
-// const User = require('../models/User');
-// const Classroom = require('../models/Classroom');
+// Import models
+const User = require('../models/User');
+const Classroom = require('../models/Classroom');
 
 // Sample data
 const users = [
@@ -42,19 +42,25 @@ const importData = async () => {
   try {
     await connectDB();
 
-    // Clear existing data using direct collection access
-    const db = mongoose.connection.db;
-    await db.collection('users').deleteMany({});
-    await db.collection('classrooms').deleteMany({});
-
+    // Clear existing data
+    await User.deleteMany({});
+    await Classroom.deleteMany({});
     console.log('✅ Data cleared');
 
-    // Insert sample data using direct collection access
-    const insertedUsers = await db.collection('users').insertMany(users);
-    console.log(`✅ ${insertedUsers.insertedCount} users created`);
+    // Create users using Mongoose models (triggers password hashing)
+    const createdUsers = await Promise.all(
+      users.map(user => User.create(user))
+    );
+    console.log(`✅ ${createdUsers.length} users created`);
 
-    const insertedClassrooms = await db.collection('classrooms').insertMany(classrooms);
-    console.log(`✅ ${insertedClassrooms.insertedCount} classrooms created`);
+    // Create classrooms using Mongoose models
+    const createdClassrooms = await Promise.all(
+      classrooms.map(classroom => Classroom.create({
+        ...classroom,
+        owner: createdUsers.find(u => u.role === 'professor')._id
+      }))
+    );
+    console.log(`✅ ${createdClassrooms.length} classrooms created`);
 
     console.log('✅ Data imported successfully');
     process.exit(0);
@@ -71,11 +77,9 @@ const deleteData = async () => {
   try {
     await connectDB();
 
-    // Delete all data using direct collection access
-    const db = mongoose.connection.db;
-    await db.collection('users').deleteMany({});
-    await db.collection('classrooms').deleteMany({});
-
+    // Delete all data using Mongoose models
+    await User.deleteMany({});
+    await Classroom.deleteMany({});
     console.log('✅ Data deleted successfully');
     process.exit(0);
   } catch (error) {

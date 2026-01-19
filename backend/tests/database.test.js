@@ -21,6 +21,6 @@ describe('Database Connection', () => {
   });
 
   test('connection should have correct database name', () => {
-    expect(mongoose.connection.name).toBe('classroom');
+    expect(mongoose.connection.name).toBe('classroom_test');
   });
 });

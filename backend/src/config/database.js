@@ -2,7 +2,9 @@ const mongoose = require('mongoose');
 
 // Load environment variables if not already loaded
 if (!process.env.MONGODB_URI) {
-  require('dotenv').config();
+  const dotenv = require('dotenv');
+  const envFile = process.env.NODE_ENV === 'test' ? '.env.test' : '.env';
+  dotenv.config({ path: envFile });
 }
 
 const connectDB = async () => {
