@@ -281,3 +281,218 @@ exports.getTopics = asyncHandler(async (req, res) => {
 
   new SuccessResponse('Topics retrieved successfully', topics, 200).send(res);
 });
+
+/**
+ * @swagger
+ * /api/v1/students/assignments:
+ *   get:
+ *     summary: Get published assignments for student
+ *     tags: [Assignments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: topic
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: classroomId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [dueDate, -dueDate, createdAt, -createdAt]
+ *     responses:
+ *       200:
+ *         description: List of published assignments
+ */
+exports.getStudentAssignments = asyncHandler(async (req, res) => {
+  const studentId = req.user._id;
+  const filters = {
+    topic: req.query.topic,
+    classroomId: req.query.classroomId,
+    sortBy: req.query.sortBy
+  };
+
+  const assignments = await assignmentService.getAssignmentsForStudent(
+    studentId,
+    filters
+  );
+
+  new SuccessResponse(
+    'Assignments retrieved successfully',
+    AssignmentDTO.formatList(assignments, 'student'),
+    200
+  ).send(res);
+});
+
+/**
+ * @swagger
+ * /api/v1/students/assignments/{id}:
+ *   get:
+ *     summary: Get assignment details (Student)
+ *     tags: [Assignments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Assignment details with submission status
+ */
+exports.getStudentAssignment = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const studentId = req.user._id;
+
+  const result = await assignmentService.getAssignmentForStudent(id, studentId);
+
+  new SuccessResponse(
+    'Assignment retrieved successfully',
+    {
+      ...AssignmentDTO.toStudentView(result.assignment, result.submissionStatus),
+      submissionStatus: result.submissionStatus
+    },
+    200
+  ).send(res);
+});
+
+/**
+ * @swagger
+ * /api/v1/students/assignments/upcoming:
+ *   get:
+ *     summary: Get upcoming assignments (Student)
+ *     tags: [Assignments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: days
+ *         schema:
+ *           type: number
+ *           default: 7
+ *     responses:
+ *       200:
+ *         description: List of upcoming assignments
+ */
+exports.getUpcomingAssignments = asyncHandler(async (req, res) => {
+  const studentId = req.user._id;
+  const daysAhead = parseInt(req.query.days) || 7;
+
+  const assignments = await assignmentService.getUpcomingAssignments(
+    studentId,
+    daysAhead
+  );
+
+  new SuccessResponse(
+    'Upcoming assignments retrieved successfully',
+    AssignmentDTO.formatList(assignments, 'student'),
+    200
+  ).send(res);
+});
+
+/**
+ * @swagger
+ * /api/v1/students/assignments/overdue:
+ *   get:
+ *     summary: Get overdue assignments (Student)
+ *     tags: [Assignments]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of overdue assignments without submission
+ */
+exports.getOverdueAssignments = asyncHandler(async (req, res) => {
+  const studentId = req.user._id;
+
+  const assignments = await assignmentService.getOverdueAssignments(studentId);
+
+  new SuccessResponse(
+    'Overdue assignments retrieved successfully',
+    AssignmentDTO.formatList(assignments, 'student'),
+    200
+  ).send(res);
+});
+
+/**
+ * @swagger
+ * /api/v1/classrooms/{classroomId}/assignments/student:
+ *   get:
+ *     summary: Get classroom assignments (Student)
+ *     tags: [Assignments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: classroomId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: topic
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of classroom assignments
+ */
+exports.getClassroomAssignmentsStudent = asyncHandler(async (req, res) => {
+  const { classroomId } = req.params;
+  const studentId = req.user._id;
+  const { topic } = req.query;
+
+  let assignments;
+  if (topic) {
+    assignments = await assignmentService.getAssignmentsByTopic(
+      classroomId,
+      studentId,
+      topic
+    );
+  } else {
+    assignments = await assignmentService.getAssignmentsForStudent(studentId, {
+      classroomId
+    });
+  }
+
+  new SuccessResponse(
+    'Classroom assignments retrieved successfully',
+    AssignmentDTO.formatList(assignments, 'student'),
+    200
+  ).send(res);
+});
+
+/**
+ * @swagger
+ * /api/v1/classrooms/{classroomId}/topics/student:
+ *   get:
+ *     summary: Get topics for classroom (Student)
+ *     tags: [Assignments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: classroomId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of topics
+ */
+exports.getTopicsStudent = asyncHandler(async (req, res) => {
+  const { classroomId } = req.params;
+  const studentId = req.user._id;
+
+  const topics = await assignmentService.getTopicsForStudent(
+    classroomId,
+    studentId
+  );
+
+  new SuccessResponse('Topics retrieved successfully', topics, 200).send(res);
+});

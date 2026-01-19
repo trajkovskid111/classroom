@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const assignmentController = require('../controllers/assignmentController');
-const { protect, professorOnly } = require('../middleware/authMiddleware');
+const { protect, professorOnly, studentOnly } = require('../middleware/authMiddleware');
 const {
   createAssignmentValidation,
   updateAssignmentValidation
@@ -16,7 +16,7 @@ const {
 
 /**
  * @swagger
- * /assignments:
+ * /api/v1/assignments:
  *   post:
  *     summary: Create new assignment
  *     tags: [Assignments]
@@ -81,7 +81,7 @@ router.post(
 
 /**
  * @swagger
- * /assignments/{id}:
+ * /api/v1/assignments/{id}:
  *   get:
  *     summary: Get assignment by ID
  *     tags: [Assignments]
@@ -113,7 +113,7 @@ router.get(
 
 /**
  * @swagger
- * /assignments/{id}:
+ * /api/v1/assignments/{id}:
  *   put:
  *     summary: Update assignment
  *     tags: [Assignments]
@@ -173,7 +173,7 @@ router.put(
 
 /**
  * @swagger
- * /assignments/{id}:
+ * /api/v1/assignments/{id}:
  *   delete:
  *     summary: Delete assignment
  *     tags: [Assignments]
@@ -205,7 +205,7 @@ router.delete(
 
 /**
  * @swagger
- * /assignments/{id}/publish:
+ * /api/v1/assignments/{id}/publish:
  *   patch:
  *     summary: Publish assignment
  *     tags: [Assignments]
@@ -237,7 +237,7 @@ router.patch(
 
 /**
  * @swagger
- * /assignments/{id}/unpublish:
+ * /api/v1/assignments/{id}/unpublish:
  *   patch:
  *     summary: Unpublish assignment
  *     tags: [Assignments]

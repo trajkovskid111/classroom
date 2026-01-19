@@ -277,7 +277,29 @@ router.delete(
   classroomController.deleteClassroom
 );
 
-// Archive/Unarchive routes
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/archive:
+ *   post:
+ *     summary: Archive classroom (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     responses:
+ *       200:
+ *         description: Classroom archived successfully
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom not found
+ */
 router.post(
   '/:id/archive',
   protect,
@@ -287,6 +309,29 @@ router.post(
   classroomController.archiveClassroom
 );
 
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/unarchive:
+ *   post:
+ *     summary: Unarchive classroom (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     responses:
+ *       200:
+ *         description: Classroom unarchived successfully
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom not found
+ */
 router.post(
   '/:id/unarchive',
   protect,
@@ -296,7 +341,29 @@ router.post(
   classroomController.unarchiveClassroom
 );
 
-// Invite code
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/regenerate-code:
+ *   post:
+ *     summary: Regenerate invite code (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     responses:
+ *       200:
+ *         description: Invite code regenerated successfully
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom not found
+ */
 router.post(
   '/:id/regenerate-code',
   protect,
@@ -306,7 +373,44 @@ router.post(
   classroomController.regenerateInviteCode
 );
 
-// Student management
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/students:
+ *   post:
+ *     summary: Add student to classroom (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: "student@example.com"
+ *     responses:
+ *       200:
+ *         description: Student added successfully
+ *       400:
+ *         description: Invalid email or student already enrolled
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom or student not found
+ */
 router.post(
   '/:id/students',
   protect,
@@ -316,6 +420,35 @@ router.post(
   classroomController.addStudent
 );
 
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/students/{studentId}:
+ *   delete:
+ *     summary: Remove student from classroom (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *       - in: path
+ *         name: studentId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Student ID
+ *     responses:
+ *       200:
+ *         description: Student removed successfully
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom or student not found
+ */
 router.delete(
   '/:id/students/:studentId',
   protect,
@@ -323,6 +456,29 @@ router.delete(
   classroomController.removeStudent
 );
 
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/students:
+ *   get:
+ *     summary: Get all students in classroom (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     responses:
+ *       200:
+ *         description: List of students
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom not found
+ */
 router.get(
   '/:id/students',
   protect,
@@ -332,7 +488,43 @@ router.get(
   classroomController.getStudents
 );
 
-// Settings
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/settings:
+ *   patch:
+ *     summary: Update classroom settings (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               allowStudentInvite:
+ *                 type: boolean
+ *               allowStudentLeave:
+ *                 type: boolean
+ *               maxStudents:
+ *                 type: integer
+ *               settings:
+ *                 type: object
+ *     responses:
+ *       200:
+ *         description: Settings updated successfully
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom not found
+ */
 router.patch(
   '/:id/settings',
   protect,
@@ -342,7 +534,29 @@ router.patch(
   classroomController.updateSettings
 );
 
-// Stats
+/**
+ * @swagger
+ * /api/v1/classrooms/{id}/stats:
+ *   get:
+ *     summary: Get classroom statistics (Owner only)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Classroom ID
+ *     responses:
+ *       200:
+ *         description: Classroom statistics
+ *       403:
+ *         description: Not authorized
+ *       404:
+ *         description: Classroom not found
+ */
 router.get(
   '/:id/stats',
   protect,
@@ -352,7 +566,37 @@ router.get(
   classroomController.getStats
 );
 
-// Assignment routes
+/**
+ * @swagger
+ * /api/v1/classrooms/{classroomId}/assignments:
+ *   get:
+ *     summary: Get all assignments for a classroom (Professor)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: classroomId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [draft, published, closed]
+ *       - in: query
+ *         name: topic
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of assignments
+ */
 router.get(
   '/:classroomId/assignments',
   protect,
@@ -362,6 +606,24 @@ router.get(
   assignmentController.getClassroomAssignments
 );
 
+/**
+ * @swagger
+ * /api/v1/classrooms/{classroomId}/topics:
+ *   get:
+ *     summary: Get all topics for a classroom (Professor)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: classroomId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of topics
+ */
 router.get(
   '/:classroomId/topics',
   protect,
@@ -369,6 +631,64 @@ router.get(
   assignmentClassroomIdParam,
   validate,
   assignmentController.getTopics
+);
+
+/**
+ * @swagger
+ * /api/v1/classrooms/{classroomId}/assignments/student:
+ *   get:
+ *     summary: Get classroom assignments (Student)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: classroomId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: topic
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of classroom assignments
+ */
+router.get(
+  '/:classroomId/assignments/student',
+  protect,
+  studentOnly,
+  assignmentClassroomIdParam,
+  validate,
+  assignmentController.getClassroomAssignmentsStudent
+);
+
+/**
+ * @swagger
+ * /api/v1/classrooms/{classroomId}/topics/student:
+ *   get:
+ *     summary: Get topics for classroom (Student)
+ *     tags: [Classrooms]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: classroomId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of topics
+ */
+router.get(
+  '/:classroomId/topics/student',
+  protect,
+  studentOnly,
+  assignmentClassroomIdParam,
+  validate,
+  assignmentController.getTopicsStudent
 );
 
 module.exports = router;
