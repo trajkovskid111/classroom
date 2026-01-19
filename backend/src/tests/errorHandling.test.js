@@ -22,7 +22,7 @@ describe('Error Handling', () => {
 
   test('should handle rate limiting', async () => {
     // Make multiple requests quickly
-    const requests = Array(150).fill().map(() => 
+    const requests = Array(550).fill().map(() => 
       request(app).get('/api/v1')
     );
 
