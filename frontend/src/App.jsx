@@ -37,6 +37,10 @@ import SubmissionForm from './components/submission/SubmissionForm';
 import MySubmissions from './components/submission/MySubmissions';
 import GradingView from './components/submission/GradingView';
 
+// Legal pages
+import TermsOfService from './pages/legal/TermsOfService';
+import PrivacyPolicy from './pages/legal/PrivacyPolicy';
+
 function App() {
 
   return (
@@ -48,6 +52,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
 
           {/* Protected routes */}
           <Route element={<ProtectedRoute />}>
