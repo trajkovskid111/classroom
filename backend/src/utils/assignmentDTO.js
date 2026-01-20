@@ -42,6 +42,7 @@ class AssignmentDTO {
       title: assignment.title,
       description: assignment.description,
       instructions: assignment.instructions,
+      classroom: assignment.classroom,
       topic: assignment.topic,
       module: assignment.module,
       dueDate: assignment.dueDate,

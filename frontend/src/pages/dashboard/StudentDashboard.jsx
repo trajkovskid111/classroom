@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, BookOpen, FileText, Users } from 'lucide-react';
 import classroomService from '../../services/classroomService';
+import assignmentService from '../../services/assignmentService';
 import ClassroomCard from '../../components/classroom/ClassroomCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
@@ -14,7 +15,8 @@ const StudentDashboard = () => {
   const [classrooms, setClassrooms] = useState([]);
   const [stats, setStats] = useState({
     enrolledClassrooms: 0,
-    activeClassrooms: 0
+    activeClassrooms: 0,
+    upcomingAssignments: 0
   });
 
   useEffect(() => {
@@ -26,14 +28,20 @@ const StudentDashboard = () => {
       setLoading(true);
       setError(null);
       
-      // Fetch enrolled classrooms
-      const response = await classroomService.getEnrolledClassrooms({ status: 'active' });
-      const enrolledClassrooms = response.data || [];
+      // Fetch enrolled classrooms and upcoming assignments
+      const [classroomsResponse, upcomingResponse] = await Promise.all([
+        classroomService.getEnrolledClassrooms({ status: 'active' }),
+        assignmentService.getUpcomingAssignments(7)
+      ]);
+      
+      const enrolledClassrooms = classroomsResponse.data || [];
+      const upcomingAssignments = upcomingResponse.data || [];
       
       setClassrooms(enrolledClassrooms.slice(0, 6)); // Show recent 6 classrooms
       setStats({
         enrolledClassrooms: enrolledClassrooms.length,
-        activeClassrooms: enrolledClassrooms.filter(c => !c.isArchived).length
+        activeClassrooms: enrolledClassrooms.filter(c => !c.isArchived).length,
+        upcomingAssignments: upcomingAssignments.length
       });
     } catch (err) {
       setError(err.message || 'Failed to load dashboard data');
@@ -83,9 +91,9 @@ const StudentDashboard = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-gray-600 mb-1">Assignments</h2>
-              <p className="text-3xl font-bold text-purple-600">0</p>
-              <p className="text-xs text-gray-500 mt-1">Coming soon</p>
+              <h2 className="text-sm font-semibold text-gray-600 mb-1">Upcoming Assignments</h2>
+              <p className="text-3xl font-bold text-purple-600">{stats.upcomingAssignments}</p>
+              <p className="text-xs text-gray-500 mt-1">Due in next 7 days</p>
             </div>
             <FileText className="w-10 h-10 text-purple-500 opacity-20" />
           </div>

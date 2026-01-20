@@ -54,10 +54,16 @@ const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
           </div>
         )}
 
-        <div className="flex items-center gap-2 text-gray-600 text-sm mb-3">
+        <div className="flex items-center gap-2 text-gray-600 text-sm mb-2">
           <Users className="w-4 h-4" />
           <span>{classroom.studentCount || 0} students</span>
         </div>
+
+        {classroom.owner && (
+          <div className="text-sm text-gray-700 mb-3">
+            <span className="font-medium">Owner:</span> {classroom.owner.fullName}
+          </div>
+        )}
 
         {classroom.isArchived && (
           <div className="flex items-center gap-1 text-amber-600 text-sm mb-3">
@@ -82,12 +88,6 @@ const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
             >
               Delete
             </Button>
-          </div>
-        )}
-
-        {role === 'professor' && (
-          <div className="mt-2 text-xs text-gray-500">
-            Owner: {classroom.owner?.firstName} {classroom.owner?.lastName}
           </div>
         )}
       </div>

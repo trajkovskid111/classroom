@@ -7,6 +7,7 @@ import FileUploader from '../common/FileUploader';
 import FileList from '../common/FileList';
 import ConfirmDialog from '../common/ConfirmDialog';
 import Button from '../ui/Button';
+import Textarea from '../ui/Textarea';
 
 const SubmissionForm = ({ assignmentId, assignment }) => {
   const navigate = useNavigate();

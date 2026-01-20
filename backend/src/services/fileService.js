@@ -154,7 +154,9 @@ class FileService {
     const file = await this.getFileById(fileId, userId, userRole);
 
     // Only uploader or professor can delete
-    const canDelete = file.uploadedBy.toString() === userId || userRole === 'professor';
+    // uploadedBy is populated, so we need to access _id
+    const uploaderId = file.uploadedBy._id || file.uploadedBy;
+    const canDelete = uploaderId.toString() === userId.toString() || userRole === 'professor';
 
     if (!canDelete) {
       throw new ForbiddenError('You do not have permission to delete this file');

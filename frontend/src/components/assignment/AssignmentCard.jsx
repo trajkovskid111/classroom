@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Calendar, Clock, CheckCircle, AlertCircle, Book } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import ConfirmDialog from '../common/ConfirmDialog';
 import Button from '../ui/Button';
@@ -86,23 +86,24 @@ const AssignmentCard = ({ assignment, role, onPublish, onDelete }) => {
         </p>
       )}
 
-      <div className="flex items-center justify-between text-sm text-gray-500">
-        <div className="flex items-center gap-4">
-          {assignment.dueDate && (
-            <div className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
-              <span>{formatDistanceToNow(new Date(assignment.dueDate), { addSuffix: true })}</span>
-            </div>
-          )}
-          {assignment.points && (
-            <div>{assignment.points} points</div>
-          )}
-        </div>
-
-        {assignment.classroom && (
-          <div className="text-xs text-gray-400">
+      {role === 'student' && assignment.classroom && (
+        <div className="flex items-center gap-2 mb-2">
+          <Book className="w-4 h-4 text-gray-500" />
+          <span className="text-sm font-medium text-gray-700">
             {assignment.classroom.name}
+          </span>
+        </div>
+      )}
+
+      <div className="flex items-center gap-4 text-sm text-gray-500">
+        {assignment.dueDate && (
+          <div className="flex items-center gap-1">
+            <Calendar className="w-4 h-4" />
+            <span>{formatDistanceToNow(new Date(assignment.dueDate), { addSuffix: true })}</span>
           </div>
+        )}
+        {assignment.points && (
+          <div>{assignment.points} points</div>
         )}
       </div>
 
