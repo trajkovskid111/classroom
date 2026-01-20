@@ -4,7 +4,7 @@ const rateLimit = require('express-rate-limit');
  * General API rate limiter
  */
 const apiLimiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 1 * 60 * 1000, // 1 minute
   max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 500,
   message: {
     success: false,
