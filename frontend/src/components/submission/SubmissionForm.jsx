@@ -5,6 +5,7 @@ import submissionService from '../../services/submissionService';
 import fileService from '../../services/fileService';
 import FileUploader from '../common/FileUploader';
 import FileList from '../common/FileList';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 const SubmissionForm = ({ assignmentId, assignment }) => {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ const SubmissionForm = ({ assignmentId, assignment }) => {
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
   const loadSubmission = useCallback(async () => {
     try {
@@ -66,9 +68,10 @@ const SubmissionForm = ({ assignmentId, assignment }) => {
       return;
     }
 
-    if (!window.confirm('Are you sure you want to submit? You won\'t be able to edit after submission.')) {
-      return;
-    }
+    setShowSubmitConfirm(true);
+  };
+
+  const confirmSubmit = async () => {
 
     try {
       setSubmitting(true);
@@ -198,6 +201,20 @@ const SubmissionForm = ({ assignmentId, assignment }) => {
             {submitting ? 'Submitting...' : 'Submit'}
           </button>
         </div>
+      )}
+
+      {/* Submit Confirmation Dialog */}
+      {showSubmitConfirm && (
+        <ConfirmDialog
+          title="Submit Assignment"
+          message="Are you sure you want to submit? You won't be able to edit after submission."
+          confirmText="Submit"
+          cancelText="Cancel"
+          confirmVariant="primary"
+          onConfirm={confirmSubmit}
+          onCancel={() => setShowSubmitConfirm(false)}
+          loading={submitting}
+        />
       )}
     </div>
   );

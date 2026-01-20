@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Book, Users, Archive } from 'lucide-react';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
   const navigate = useNavigate();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleClick = () => {
     navigate(`/classrooms/${classroom.id}`);
@@ -16,9 +18,11 @@ const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
 
   const handleDelete = (e) => {
     e.stopPropagation();
-    if (window.confirm(`Delete "${classroom.name}"? This cannot be undone.`)) {
-      onDelete?.(classroom.id);
-    }
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = () => {
+    onDelete?.(classroom.id);
   };
 
   return (
@@ -84,6 +88,19 @@ const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          title="Delete Classroom"
+          message={`Are you sure you want to delete "${classroom.name}"? This action cannot be undone and will delete all assignments and submissions.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          confirmVariant="danger"
+          onConfirm={confirmDelete}
+          onCancel={() => setShowDeleteConfirm(false)}
+        />
+      )}
     </div>
   );
 };

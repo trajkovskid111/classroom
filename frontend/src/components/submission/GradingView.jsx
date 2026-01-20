@@ -4,6 +4,7 @@ import { Save, AlertCircle, User, CheckCircle } from 'lucide-react';
 import submissionService from '../../services/submissionService';
 import fileService from '../../services/fileService';
 import FileList from '../common/FileList';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 const GradingView = () => {
   const { id } = useParams();
@@ -19,6 +20,8 @@ const GradingView = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [showGradeConfirm, setShowGradeConfirm] = useState(false);
+  const [showReturnConfirm, setShowReturnConfirm] = useState(false);
 
   const loadFiles = useCallback(async () => {
     try {
@@ -58,7 +61,11 @@ const GradingView = () => {
     loadSubmission();
   }, [loadSubmission]);
 
-  const handleGrade = async () => {
+  const handleGrade = () => {
+    setShowGradeConfirm(true);
+  };
+
+  const confirmGrade = async () => {
     try {
       setSaving(true);
       setError(null);
@@ -87,7 +94,11 @@ const GradingView = () => {
     }
   };
 
-  const handleReturn = async () => {
+  const handleReturn = () => {
+    setShowReturnConfirm(true);
+  };
+
+  const confirmReturn = async () => {
     try {
       setError(null);
       setSuccess(null);
@@ -256,6 +267,33 @@ const GradingView = () => {
           </div>
         </div>
       </div>
+
+      {/* Grade Confirmation Dialog */}
+      {showGradeConfirm && (
+        <ConfirmDialog
+          title={submission.status === 'graded' ? 'Update Grade' : 'Save Grade'}
+          message={`Are you sure you want to ${submission.status === 'graded' ? 'update' : 'save'} this grade? The student will be able to see it once you return the submission.`}
+          confirmText={submission.status === 'graded' ? 'Update' : 'Save'}
+          cancelText="Cancel"
+          confirmVariant="primary"
+          onConfirm={confirmGrade}
+          onCancel={() => setShowGradeConfirm(false)}
+          loading={saving}
+        />
+      )}
+
+      {/* Return Confirmation Dialog */}
+      {showReturnConfirm && (
+        <ConfirmDialog
+          title="Return Submission"
+          message="Are you sure you want to return this submission? The student will be notified and can view their grade and feedback."
+          confirmText="Return"
+          cancelText="Cancel"
+          confirmVariant="primary"
+          onConfirm={confirmReturn}
+          onCancel={() => setShowReturnConfirm(false)}
+        />
+      )}
     </div>
   );
 };

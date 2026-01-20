@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 const AssignmentCard = ({ assignment, role, onPublish, onDelete }) => {
   const navigate = useNavigate();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   if (!assignment || !assignment.id) {
     return null;
@@ -117,15 +119,26 @@ const AssignmentCard = ({ assignment, role, onPublish, onDelete }) => {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              if (window.confirm('Delete this assignment?')) {
-                onDelete?.(assignment.id);
-              }
+              setShowDeleteConfirm(true);
             }}
             className="flex-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded"
           >
             Delete
           </button>
         </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          title="Delete Assignment"
+          message={`Are you sure you want to delete "${assignment.title}"? This will permanently delete all submissions and cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          confirmVariant="danger"
+          onConfirm={() => onDelete?.(assignment.id)}
+          onCancel={() => setShowDeleteConfirm(false)}
+        />
       )}
     </div>
   );
