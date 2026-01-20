@@ -4,6 +4,9 @@ import { Plus, Search, Filter } from 'lucide-react';
 import assignmentService from '../../services/assignmentService';
 import AssignmentCard from '../../components/assignment/AssignmentCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import Input from '../../components/ui/Input';
+import Select from '../../components/ui/Select';
+import Button from '../../components/ui/Button';
 
 const AssignmentList = () => {
   const { classroomId } = useParams();
@@ -14,7 +17,7 @@ const AssignmentList = () => {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({
     status: 'all',
-    topic: '',
+    topic: 'all',
     search: ''
   });
 
@@ -23,7 +26,7 @@ const AssignmentList = () => {
       setLoading(true);
       const params = {};
       if (filters.status !== 'all') params.status = filters.status;
-      if (filters.topic) params.topic = filters.topic;
+      if (filters.topic && filters.topic !== 'all') params.topic = filters.topic;
 
       const [assignmentsRes, topicsRes] = await Promise.all([
         assignmentService.getClassroomAssignments(classroomId, params),
@@ -76,13 +79,13 @@ const AssignmentList = () => {
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold text-gray-900">Assignments</h1>
-        <button
+        <Button
           onClick={() => navigate(`/classrooms/${classroomId}/assignments/create`)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          variant="primary"
         >
-          <Plus className="w-5 h-5" />
+          <Plus className="w-5 h-5 mr-2" />
           Create Assignment
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -93,50 +96,49 @@ const AssignmentList = () => {
 
       <div className="flex gap-4 mb-6">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          <input
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 pointer-events-none z-10" />
+          <Input
             type="text"
             placeholder="Search assignments..."
             value={filters.search}
             onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-            className="w-full pl-10 pr-4 py-2 border rounded-lg"
+            className="pl-10"
           />
         </div>
 
-        <select
+        <Select
           value={filters.status}
-          onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-          className="px-4 py-2 border rounded-lg"
-        >
-          <option value="all">All Status</option>
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
-          <option value="closed">Closed</option>
-        </select>
+          onValueChange={(value) => setFilters(prev => ({ ...prev, status: value }))}
+          options={[
+            { value: 'all', label: 'All Status' },
+            { value: 'draft', label: 'Draft' },
+            { value: 'published', label: 'Published' },
+            { value: 'closed', label: 'Closed' }
+          ]}
+        />
 
         {topics.length > 0 && (
-          <select
+          <Select
             value={filters.topic}
-            onChange={(e) => setFilters(prev => ({ ...prev, topic: e.target.value }))}
-            className="px-4 py-2 border rounded-lg"
-          >
-            <option value="">All Topics</option>
-            {topics.map(topic => (
-              <option key={topic} value={topic}>{topic}</option>
-            ))}
-          </select>
+            onValueChange={(value) => setFilters(prev => ({ ...prev, topic: value }))}
+            options={[
+              { value: 'all', label: 'All Topics' },
+              ...topics.map(topic => ({ value: topic, label: topic }))
+            ]}
+          />
         )}
       </div>
 
       {filteredAssignments.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-gray-500 text-lg mb-4">No assignments found</p>
-          <button
+          <Button
+            variant="ghost"
             onClick={() => navigate(`/classrooms/${classroomId}/assignments/create`)}
             className="text-blue-600 hover:underline"
           >
             Create your first assignment
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

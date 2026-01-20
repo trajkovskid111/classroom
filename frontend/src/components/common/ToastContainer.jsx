@@ -1,19 +1,21 @@
 import React from 'react';
+import * as ToastPrimitive from '@radix-ui/react-toast';
 import Toast from './Toast';
 
 const ToastContainer = ({ toasts, removeToast }) => {
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2 max-w-md">
+    <ToastPrimitive.Provider swipeDirection="right">
       {toasts.map((toast) => (
         <Toast
           key={toast.id}
           message={toast.message}
           type={toast.type}
-          duration={toast.duration}
-          onClose={() => removeToast(toast.id)}
+          open={true}
+          onOpenChange={(open) => !open && removeToast(toast.id)}
         />
       ))}
-    </div>
+      <ToastPrimitive.Viewport className="fixed top-4 right-4 z-50 flex flex-col gap-2 w-full max-w-md p-4" />
+    </ToastPrimitive.Provider>
   );
 };
 

@@ -7,6 +7,7 @@ import fileService from '../../services/fileService';
 import submissionService from '../../services/submissionService';
 import FileUploader from '../../components/common/FileUploader';
 import FileList from '../../components/common/FileList';
+import Button from '../../components/ui/Button';
 
 const AssignmentDetail = () => {
   const { id } = useParams();
@@ -125,12 +126,13 @@ const AssignmentDetail = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <p className="text-red-800">{error}</p>
-          <button
+          <Button
+            variant="danger"
             onClick={() => navigate('/classrooms')}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            className="mt-4 px-4 py-2"
           >
             Back to Classrooms
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -141,12 +143,12 @@ const AssignmentDetail = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="text-center">
           <p className="text-gray-500">Assignment not found</p>
-          <button
+          <Button
             onClick={() => navigate('/classrooms')}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="mt-4 px-4 py-2"
           >
             Back to Classrooms
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -164,20 +166,17 @@ const AssignmentDetail = () => {
             </p>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
               onClick={handleEdit}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              className="flex items-center gap-2 px-4 py-2"
             >
               <Edit className="w-4 h-4" />
               Edit
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handlePublishToggle}
-              className={`flex items-center gap-2 px-4 py-2 rounded ${
-                assignment.status === 'published'
-                  ? 'bg-yellow-600 text-white hover:bg-yellow-700'
-                  : 'bg-green-600 text-white hover:bg-green-700'
-              }`}
+              variant={assignment.status === 'published' ? 'secondary' : 'primary'}
+              className={`flex items-center gap-2 px-4 py-2`}
             >
               {assignment.status === 'published' ? (
                 <>
@@ -190,14 +189,15 @@ const AssignmentDetail = () => {
                   Publish
                 </>
               )}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="danger"
               onClick={handleDelete}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+              className="flex items-center gap-2 px-4 py-2"
             >
               <Trash2 className="w-4 h-4" />
               Delete
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -401,12 +401,13 @@ const AssignmentDetail = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => handleViewSubmission(submission._id)}
                         className="text-blue-600 hover:text-blue-900 font-medium"
                       >
                         View & Grade
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}

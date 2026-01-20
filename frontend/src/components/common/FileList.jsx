@@ -3,6 +3,7 @@ import { File, Download, Trash2, Eye } from 'lucide-react';
 import fileService from '../../services/fileService';
 import FilePreview from './FilePreview';
 import ConfirmDialog from './ConfirmDialog';
+import Button from '../ui/Button';
 
 const FileList = ({ files, onFileDeleted, canDelete = false }) => {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -95,29 +96,32 @@ const FileList = ({ files, onFileDeleted, canDelete = false }) => {
             </div>
             <div className="flex items-center gap-2">
               {canPreview(file.mimetype) && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handlePreview(file)}
                   className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
                   title="Preview"
                 >
                   <Eye className="h-4 w-4 text-gray-600" />
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => handleDownload(file)}
                 className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
                 title="Download"
               >
                 <Download className="h-4 w-4 text-gray-600" />
-              </button>
+              </Button>
               {canDelete && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleDelete(file)}
                   className="p-2 hover:bg-red-100 rounded-lg transition-colors"
                   title="Delete"
                 >
                   <Trash2 className="h-4 w-4 text-red-600" />
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -136,17 +140,19 @@ const FileList = ({ files, onFileDeleted, canDelete = false }) => {
       )}
 
       {/* Delete Confirmation */}
-      {deleteConfirm && (
-        <ConfirmDialog
-          title="Delete File"
-          message={`Are you sure you want to delete "${deleteConfirm.originalName}"? This action cannot be undone.`}
-          confirmText="Delete"
-          confirmVariant="danger"
-          onConfirm={confirmDelete}
-          onCancel={() => setDeleteConfirm(null)}
-          loading={deleting}
-        />
-      )}
+      <ConfirmDialog
+        open={!!deleteConfirm}
+        onOpenChange={(open) => !open && setDeleteConfirm(null)}
+        title="Delete File"
+        message={deleteConfirm ? `Are you sure you want to delete "${deleteConfirm.originalName}"? This action cannot be undone.` : ''}
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => {
+          confirmDelete();
+          setDeleteConfirm(null);
+        }}
+        loading={deleting}
+      />
     </>
   );
 };

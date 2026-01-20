@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-react';
 import classroomService from '../../services/classroomService';
 import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/common/ToastContainer';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
 
 const JoinClassroom = () => {
   const navigate = useNavigate();
@@ -35,13 +37,14 @@ const JoinClassroom = () => {
   return (
     <div className="container mx-auto px-4 py-8 max-w-md">
       <ToastContainer toasts={toasts} removeToast={removeToast} />
-      <button
+      <Button
+        variant="ghost"
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
       >
         <ArrowLeft className="w-5 h-5" />
         Back
-      </button>
+      </Button>
 
       <div className="bg-white rounded-lg shadow-md p-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Join Classroom</h1>
@@ -60,7 +63,7 @@ const JoinClassroom = () => {
             <label htmlFor="inviteCode" className="block text-sm font-medium text-gray-700 mb-2">
               Invite Code
             </label>
-            <input
+            <Input
               type="text"
               id="inviteCode"
               value={inviteCode}
@@ -69,7 +72,7 @@ const JoinClassroom = () => {
               minLength={6}
               maxLength={6}
               pattern="[A-Z0-9]{6}"
-              className="w-full px-4 py-3 text-center text-2xl font-mono tracking-widest border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase"
+              className="w-full px-4 py-3 text-center text-2xl font-mono tracking-widest uppercase"
               placeholder="ABC123"
             />
             <p className="mt-2 text-sm text-gray-500">
@@ -77,13 +80,13 @@ const JoinClassroom = () => {
             </p>
           </div>
 
-          <button
+          <Button
             type="submit"
             disabled={loading || inviteCode.length !== 6}
-            className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full px-6 py-3"
           >
             {loading ? 'Joining...' : 'Join Classroom'}
-          </button>
+          </Button>
         </form>
       </div>
     </div>

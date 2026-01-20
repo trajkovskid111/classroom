@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import assignmentService from '../../services/assignmentService';
 import SubmissionForm from '../../components/submission/SubmissionForm';
+import Button from '../../components/ui/Button';
 
 const SubmitAssignment = () => {
   const { id } = useParams();
@@ -40,12 +41,13 @@ const SubmitAssignment = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <p className="text-red-800">{error}</p>
-          <button
+          <Button
+            variant="danger"
             onClick={() => navigate('/student/assignments')}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            className="mt-4 px-4 py-2"
           >
             Back to Assignments
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -56,12 +58,12 @@ const SubmitAssignment = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="text-center">
           <p className="text-gray-500">Assignment not found</p>
-          <button
+          <Button
             onClick={() => navigate('/student/assignments')}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="mt-4 px-4 py-2"
           >
             Back to Assignments
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -71,13 +73,14 @@ const SubmitAssignment = () => {
     <div className="max-w-4xl mx-auto p-6">
       {/* Header */}
       <div className="mb-6">
-        <button
+        <Button
+          variant="ghost"
           onClick={() => navigate(`/student/assignments/${id}`)}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Assignment
-        </button>
+        </Button>
         <h1 className="text-3xl font-bold text-gray-900">{assignment.title}</h1>
         <p className="text-gray-600 mt-2">
           {assignment.classroom?.name} • {assignment.topic || 'No topic'}

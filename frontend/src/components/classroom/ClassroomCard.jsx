@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Book, Users, Archive } from 'lucide-react';
 import ConfirmDialog from '../common/ConfirmDialog';
+import Button from '../ui/Button';
 
 const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
   const navigate = useNavigate();
@@ -67,18 +68,20 @@ const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
 
         {role === 'professor' && (
           <div className="flex gap-2 pt-3 border-t">
-            <button
+            <Button
+              variant="ghost"
               onClick={handleArchive}
-              className="flex-1 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded"
+              className="flex-1 px-3 py-1.5 text-sm"
             >
               {classroom.isArchived ? 'Unarchive' : 'Archive'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleDelete}
-              className="flex-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded"
+              className="flex-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
             >
               Delete
-            </button>
+            </Button>
           </div>
         )}
 
@@ -90,17 +93,19 @@ const ClassroomCard = ({ classroom, role, onArchive, onDelete }) => {
       </div>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && (
-        <ConfirmDialog
-          title="Delete Classroom"
-          message={`Are you sure you want to delete "${classroom.name}"? This action cannot be undone and will delete all assignments and submissions.`}
-          confirmText="Delete"
-          cancelText="Cancel"
-          confirmVariant="danger"
-          onConfirm={confirmDelete}
-          onCancel={() => setShowDeleteConfirm(false)}
-        />
-      )}
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete Classroom"
+        message={`Are you sure you want to delete "${classroom.name}"? This action cannot be undone and will delete all assignments and submissions.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => {
+          confirmDelete();
+          setShowDeleteConfirm(false);
+        }}
+      />
     </div>
   );
 };

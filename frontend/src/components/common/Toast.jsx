@@ -1,16 +1,8 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import * as ToastPrimitive from '@radix-ui/react-toast';
 import { CheckCircle, XCircle, AlertCircle, Info, X } from 'lucide-react';
 
-const Toast = ({ message, type = 'info', onClose, duration = 3000 }) => {
-  useEffect(() => {
-    if (duration > 0) {
-      const timer = setTimeout(() => {
-        onClose();
-      }, duration);
-      return () => clearTimeout(timer);
-    }
-  }, [duration, onClose]);
-
+const Toast = ({ message, type = 'info', open, onOpenChange }) => {
   const icons = {
     success: <CheckCircle className="w-5 h-5" />,
     error: <XCircle className="w-5 h-5" />,
@@ -33,16 +25,27 @@ const Toast = ({ message, type = 'info', onClose, duration = 3000 }) => {
   };
 
   return (
-    <div className={`flex items-center gap-3 p-4 rounded-lg border shadow-lg ${colors[type]} animate-slide-in-right`}>
+    <ToastPrimitive.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      duration={3000}
+      className={`
+        flex items-center gap-3 p-4 rounded-lg border shadow-lg
+        data-[state=open]:animate-in data-[state=closed]:animate-out
+        data-[swipe=end]:animate-out
+        data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full
+        data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full
+        ${colors[type]}
+      `}
+    >
       <div className={iconColors[type]}>{icons[type]}</div>
-      <p className="flex-1 font-medium">{message}</p>
-      <button
-        onClick={onClose}
-        className="hover:opacity-70 transition"
-      >
+      <ToastPrimitive.Description className="flex-1 font-medium">
+        {message}
+      </ToastPrimitive.Description>
+      <ToastPrimitive.Close className="hover:opacity-70 transition">
         <X className="w-4 h-4" />
-      </button>
-    </div>
+      </ToastPrimitive.Close>
+    </ToastPrimitive.Root>
   );
 };
 

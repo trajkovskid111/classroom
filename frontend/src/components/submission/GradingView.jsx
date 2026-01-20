@@ -5,6 +5,9 @@ import submissionService from '../../services/submissionService';
 import fileService from '../../services/fileService';
 import FileList from '../common/FileList';
 import ConfirmDialog from '../common/ConfirmDialog';
+import Input from '../ui/Input';
+import Textarea from '../ui/Textarea';
+import Button from '../ui/Button';
 
 const GradingView = () => {
   const { id } = useParams();
@@ -201,13 +204,12 @@ const GradingView = () => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Score (out of {submission.assignment.points})
               </label>
-              <input
+              <Input
                 type="number"
                 value={gradeData.score}
                 onChange={(e) => setGradeData({ ...gradeData, score: e.target.value })}
                 min="0"
                 max={submission.assignment.points}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {gradeData.score && (
                 <p className="text-sm text-gray-600 mt-1">
@@ -221,11 +223,10 @@ const GradingView = () => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Feedback (visible to student)
               </label>
-              <textarea
+              <Textarea
                 value={gradeData.feedback}
                 onChange={(e) => setGradeData({ ...gradeData, feedback: e.target.value })}
                 rows={6}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter feedback for the student..."
               />
             </div>
@@ -235,33 +236,33 @@ const GradingView = () => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Private Comments (only visible to you)
               </label>
-              <textarea
+              <Textarea
                 value={gradeData.privateComments}
                 onChange={(e) => setGradeData({ ...gradeData, privateComments: e.target.value })}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Private notes..."
               />
             </div>
 
             {/* Actions */}
             <div className="flex gap-3 pt-4">
-              <button
+              <Button
                 onClick={handleGrade}
                 disabled={saving || !gradeData.score}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 flex items-center justify-center gap-2"
               >
                 <Save className="h-4 w-4" />
                 {saving ? 'Saving...' : submission.status === 'graded' ? 'Update Grade' : 'Save Grade'}
-              </button>
+              </Button>
               {(submission.status === 'graded' || submission.status === 'returned') && (
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleReturn}
                   disabled={submission.status === 'returned'}
-                  className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2"
                 >
                   {submission.status === 'returned' ? 'Returned' : 'Return to Student'}
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -269,31 +270,35 @@ const GradingView = () => {
       </div>
 
       {/* Grade Confirmation Dialog */}
-      {showGradeConfirm && (
-        <ConfirmDialog
-          title={submission.status === 'graded' ? 'Update Grade' : 'Save Grade'}
-          message={`Are you sure you want to ${submission.status === 'graded' ? 'update' : 'save'} this grade? The student will be able to see it once you return the submission.`}
-          confirmText={submission.status === 'graded' ? 'Update' : 'Save'}
-          cancelText="Cancel"
-          confirmVariant="primary"
-          onConfirm={confirmGrade}
-          onCancel={() => setShowGradeConfirm(false)}
-          loading={saving}
-        />
-      )}
+      <ConfirmDialog
+        open={showGradeConfirm}
+        onOpenChange={setShowGradeConfirm}
+        title={submission.status === 'graded' ? 'Update Grade' : 'Save Grade'}
+        message={`Are you sure you want to ${submission.status === 'graded' ? 'update' : 'save'} this grade? The student will be able to see it once you return the submission.`}
+        confirmText={submission.status === 'graded' ? 'Update' : 'Save'}
+        cancelText="Cancel"
+        confirmVariant="primary"
+        onConfirm={() => {
+          confirmGrade();
+          setShowGradeConfirm(false);
+        }}
+        loading={saving}
+      />
 
       {/* Return Confirmation Dialog */}
-      {showReturnConfirm && (
-        <ConfirmDialog
-          title="Return Submission"
-          message="Are you sure you want to return this submission? The student will be notified and can view their grade and feedback."
-          confirmText="Return"
-          cancelText="Cancel"
-          confirmVariant="primary"
-          onConfirm={confirmReturn}
-          onCancel={() => setShowReturnConfirm(false)}
-        />
-      )}
+      <ConfirmDialog
+        open={showReturnConfirm}
+        onOpenChange={setShowReturnConfirm}
+        title="Return Submission"
+        message="Are you sure you want to return this submission? The student will be notified and can view their grade and feedback."
+        confirmText="Return"
+        cancelText="Cancel"
+        confirmVariant="primary"
+        onConfirm={() => {
+          confirmReturn();
+          setShowReturnConfirm(false);
+        }}
+      />
     </div>
   );
 };

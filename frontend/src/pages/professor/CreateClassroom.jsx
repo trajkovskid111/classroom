@@ -4,6 +4,9 @@ import { ArrowLeft } from 'lucide-react';
 import classroomService from '../../services/classroomService';
 import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/common/ToastContainer';
+import Input from '../../components/ui/Input';
+import Textarea from '../../components/ui/Textarea';
+import Button from '../../components/ui/Button';
 
 const CreateClassroom = () => {
   const navigate = useNavigate();
@@ -62,13 +65,14 @@ const CreateClassroom = () => {
     <div className="container mx-auto px-4 py-8 max-w-2xl">
       <ToastContainer toasts={toasts} removeToast={removeToast} />
       {/* Header */}
-      <button
+      <Button
+        variant="ghost"
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
       >
         <ArrowLeft className="w-5 h-5" />
         Back
-      </button>
+      </Button>
 
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Create Classroom</h1>
 
@@ -84,7 +88,7 @@ const CreateClassroom = () => {
           <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
             Classroom Name *
           </label>
-          <input
+          <Input
             type="text"
             id="name"
             name="name"
@@ -93,7 +97,6 @@ const CreateClassroom = () => {
             required
             minLength={3}
             maxLength={100}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="e.g., Advanced Web Development"
           />
         </div>
@@ -103,14 +106,13 @@ const CreateClassroom = () => {
           <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
             Subject
           </label>
-          <input
+          <Input
             type="text"
             id="subject"
             name="subject"
             value={formData.subject}
             onChange={handleChange}
             maxLength={100}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="e.g., Computer Science"
           />
         </div>
@@ -121,14 +123,13 @@ const CreateClassroom = () => {
             <label htmlFor="section" className="block text-sm font-medium text-gray-700 mb-2">
               Section
             </label>
-            <input
+            <Input
               type="text"
               id="section"
               name="section"
               value={formData.section}
               onChange={handleChange}
               maxLength={50}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="e.g., A"
             />
           </div>
@@ -136,14 +137,13 @@ const CreateClassroom = () => {
             <label htmlFor="room" className="block text-sm font-medium text-gray-700 mb-2">
               Room
             </label>
-            <input
+            <Input
               type="text"
               id="room"
               name="room"
               value={formData.room}
               onChange={handleChange}
               maxLength={50}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="e.g., 101"
             />
           </div>
@@ -154,14 +154,13 @@ const CreateClassroom = () => {
           <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
             Description
           </label>
-          <textarea
+          <Textarea
             id="description"
             name="description"
             value={formData.description}
             onChange={handleChange}
             rows={4}
             maxLength={500}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Describe your classroom..."
           />
         </div>
@@ -173,7 +172,7 @@ const CreateClassroom = () => {
           </label>
           <div className="grid grid-cols-4 gap-3">
             {colorOptions.map((color) => (
-              <button
+              <Button
                 key={color.value}
                 type="button"
                 onClick={() => setFormData(prev => ({ ...prev, coverColor: color.value }))}
@@ -191,20 +190,22 @@ const CreateClassroom = () => {
 
         {/* Buttons */}
         <div className="flex gap-4 pt-4">
-          <button
+          <Button
             type="button"
             onClick={() => navigate(-1)}
-            className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+            variant="outline"
+            className="flex-1"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            disabled={loading}
-            className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            isLoading={loading}
+            variant="primary"
+            className="flex-1"
           >
-            {loading ? 'Creating...' : 'Create Classroom'}
-          </button>
+            Create Classroom
+          </Button>
         </div>
       </form>
     </div>

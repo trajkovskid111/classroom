@@ -34,10 +34,14 @@ api.interceptors.response.use(
       const { status, data } = error.response;
 
       if (status === 401) {
-        // Unauthorized - clear token but don't auto-redirect
-        // Let the component handle the error and redirect if needed
+        // Unauthorized - session expired
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        
+        // Redirect to login after delay to allow user to see the error
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 2000);
       }
 
       return Promise.reject(data);

@@ -16,3 +16,19 @@
     animation: slide-in-right 0.3s ease-out;
   }
 }
+
+/* react-day-picker custom styles */
+.rdp-custom {
+  --rdp-cell-size: 2.25rem;
+  --rdp-accent-color: #2563eb;
+  --rdp-background-color: #eff6ff;
+}
+
+.rdp-custom .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+  background-color: var(--rdp-background-color);
+}
+
+.rdp-custom .rdp-button:focus-visible {
+  outline: 2px solid var(--rdp-accent-color);
+  outline-offset: 2px;
+}

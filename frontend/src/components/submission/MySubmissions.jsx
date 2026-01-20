@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import submissionService from '../../services/submissionService';
+import Button from '../ui/Button';
 
 const MySubmissions = () => {
   const [submissions, setSubmissions] = useState([]);
@@ -66,17 +67,14 @@ const MySubmissions = () => {
         {/* Filter */}
         <div className="flex gap-2">
           {['all', 'draft', 'submitted', 'graded', 'returned'].map((status) => (
-            <button
+            <Button
               key={status}
+              variant={filter === status ? 'primary' : 'secondary'}
               onClick={() => setFilter(status)}
-              className={`px-3 py-1 rounded-md text-sm ${
-                filter === status
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              className="px-3 py-1 text-sm"
             >
               {status.charAt(0).toUpperCase() + status.slice(1)}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

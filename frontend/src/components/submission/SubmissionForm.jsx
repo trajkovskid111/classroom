@@ -6,6 +6,7 @@ import fileService from '../../services/fileService';
 import FileUploader from '../common/FileUploader';
 import FileList from '../common/FileList';
 import ConfirmDialog from '../common/ConfirmDialog';
+import Button from '../ui/Button';
 
 const SubmissionForm = ({ assignmentId, assignment }) => {
   const navigate = useNavigate();
@@ -134,12 +135,11 @@ const SubmissionForm = ({ assignmentId, assignment }) => {
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Your Submission <span className="text-red-500">*</span>
         </label>
-        <textarea
+        <Textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           disabled={!canEdit}
           rows={10}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
           placeholder="Enter your submission here..."
         />
         <p className="mt-1 text-sm text-gray-500">
@@ -184,38 +184,41 @@ const SubmissionForm = ({ assignmentId, assignment }) => {
       {/* Action Buttons */}
       {canEdit && (
         <div className="flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
+            className="px-4 py-2 flex items-center gap-2"
           >
             <Save className="h-4 w-4" />
             {saving ? 'Saving...' : 'Save Draft'}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={submitting || (!content.trim() && files.length === 0)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 flex items-center gap-2"
           >
             <Send className="h-4 w-4" />
             {submitting ? 'Submitting...' : 'Submit'}
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Submit Confirmation Dialog */}
-      {showSubmitConfirm && (
-        <ConfirmDialog
-          title="Submit Assignment"
-          message="Are you sure you want to submit? You won't be able to edit after submission."
-          confirmText="Submit"
-          cancelText="Cancel"
-          confirmVariant="primary"
-          onConfirm={confirmSubmit}
-          onCancel={() => setShowSubmitConfirm(false)}
-          loading={submitting}
-        />
-      )}
+      <ConfirmDialog
+        open={showSubmitConfirm}
+        onOpenChange={setShowSubmitConfirm}
+        title="Submit Assignment"
+        message="Are you sure you want to submit? You won't be able to edit after submission."
+        confirmText="Submit"
+        cancelText="Cancel"
+        confirmVariant="primary"
+        onConfirm={() => {
+          confirmSubmit();
+          setShowSubmitConfirm(false);
+        }}
+        loading={submitting}
+      />
     </div>
   );
 };

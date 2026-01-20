@@ -7,6 +7,8 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/common/ToastContainer';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
 
 const ClassroomView = () => {
   const { id } = useParams();
@@ -111,13 +113,14 @@ const ClassroomView = () => {
     <div className="container mx-auto px-4 py-8">
       <ToastContainer toasts={toasts} removeToast={removeToast} />
       {/* Header with Back Button */}
-      <button
+      <Button
+        variant="ghost"
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
       >
         <ArrowLeft className="w-5 h-5" />
         Back
-      </button>
+      </Button>
 
       {/* Classroom Header */}
       <div
@@ -143,7 +146,8 @@ const ClassroomView = () => {
 
       {/* Tab Navigation */}
       <div className="flex gap-8 mb-8 border-b">
-        <button
+        <Button
+          variant="ghost"
           onClick={() => setActiveTab('stream')}
           className={`pb-4 px-2 font-medium flex items-center gap-2 ${
             activeTab === 'stream'
@@ -153,8 +157,9 @@ const ClassroomView = () => {
         >
           <MessageSquare className="w-5 h-5" />
           Stream
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           onClick={() => {
             if (isProfessor) {
               navigate(`/classrooms/${id}/assignments`);
@@ -166,7 +171,7 @@ const ClassroomView = () => {
         >
           <FileText className="w-5 h-5" />
           Assignments
-        </button>
+        </Button>
       </div>
 
       {/* Classroom Content */}
@@ -194,27 +199,28 @@ const ClassroomView = () => {
                       Invite Code
                     </label>
                     <div className="flex gap-2">
-                      <input
+                      <Input
                         type="text"
                         value={classroom.inviteCode || 'N/A'}
                         readOnly
-                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 font-mono text-center text-lg"
+                        className="flex-1 px-4 py-2 bg-gray-50 font-mono text-center text-lg"
                       />
-                    <button
+                    <Button
                       onClick={handleCopyCode}
-                      className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
+                      variant="secondary"
+                      className="px-4 py-2"
                       title="Copy to clipboard"
                     >
                       <Copy className="w-5 h-5" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={handleRegenerateCode}
                       disabled={regeneratingCode}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                      className="px-4 py-2"
                       title="Generate new code"
                     >
                       <RefreshCw className={`w-5 h-5 ${regeneratingCode ? 'animate-spin' : ''}`} />
-                    </button>
+                    </Button>
                   </div>
                   <p className="mt-2 text-sm text-gray-500">
                     Share this code with students to join your classroom
@@ -273,13 +279,14 @@ const ClassroomView = () => {
                             <p className="text-xs text-gray-500">{student.email}</p>
                           </div>
                         </div>
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={() => handleRemoveStudent(student.id)}
                           className="text-red-500 hover:text-red-700 p-1"
                           title="Remove student"
                         >
                           <UserMinus className="w-4 h-4" />
-                        </button>
+                        </Button>
                       </div>
                     ))}
                   </div>

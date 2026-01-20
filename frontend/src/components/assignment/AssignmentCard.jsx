@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import ConfirmDialog from '../common/ConfirmDialog';
+import Button from '../ui/Button';
 
 const AssignmentCard = ({ assignment, role, onPublish, onDelete }) => {
   const navigate = useNavigate();
@@ -107,39 +108,43 @@ const AssignmentCard = ({ assignment, role, onPublish, onDelete }) => {
 
       {role === 'professor' && (
         <div className="flex gap-2 mt-3 pt-3 border-t">
-          <button
+          <Button
+            variant="ghost"
             onClick={(e) => {
               e.stopPropagation();
               onPublish?.(assignment.id);
             }}
-            className="flex-1 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded"
+            className="flex-1 px-3 py-1.5 text-sm"
           >
             {assignment.status === 'published' ? 'Unpublish' : 'Publish'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             onClick={(e) => {
               e.stopPropagation();
               setShowDeleteConfirm(true);
             }}
-            className="flex-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded"
+            className="flex-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
           >
             Delete
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && (
-        <ConfirmDialog
-          title="Delete Assignment"
-          message={`Are you sure you want to delete "${assignment.title}"? This will permanently delete all submissions and cannot be undone.`}
-          confirmText="Delete"
-          cancelText="Cancel"
-          confirmVariant="danger"
-          onConfirm={() => onDelete?.(assignment.id)}
-          onCancel={() => setShowDeleteConfirm(false)}
-        />
-      )}
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete Assignment"
+        message={`Are you sure you want to delete "${assignment.title}"? This will permanently delete all submissions and cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => {
+          onDelete?.(assignment.id);
+          setShowDeleteConfirm(false);
+        }}
+      />
     </div>
   );
 };

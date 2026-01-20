@@ -3,6 +3,7 @@ import { Clock, AlertCircle } from 'lucide-react';
 import assignmentService from '../../services/assignmentService';
 import AssignmentCard from '../../components/assignment/AssignmentCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import Button from '../../components/ui/Button';
 
 const StudentAssignmentList = () => {
   const [assignments, setAssignments] = useState([]);
@@ -73,8 +74,9 @@ const StudentAssignmentList = () => {
       {/* Tabs */}
       <div className="flex gap-4 mb-6 border-b">
         {['all', 'upcoming', 'overdue'].map(tab => (
-          <button
+          <Button
             key={tab}
+            variant="ghost"
             onClick={() => setActiveTab(tab)}
             className={`pb-2 px-4 font-medium ${
               activeTab === tab
@@ -85,7 +87,7 @@ const StudentAssignmentList = () => {
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
             {tab === 'upcoming' && upcoming.length > 0 && ` (${upcoming.length})`}
             {tab === 'overdue' && overdue.length > 0 && ` (${overdue.length})`}
-          </button>
+          </Button>
         ))}
       </div>
 

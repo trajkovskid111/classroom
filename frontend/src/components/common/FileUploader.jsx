@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Upload, X, File, AlertCircle } from 'lucide-react';
 import fileService from '../../services/fileService';
+import Button from '../ui/Button';
 
 const FileUploader = ({
   contextType,
@@ -204,12 +205,13 @@ const FileUploader = ({
                 </div>
               </div>
               {item.status !== 'uploading' && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => removeFromQueue(index)}
                   className="p-1 hover:bg-gray-200 rounded"
                 >
                   <X className="h-4 w-4 text-gray-500" />
-                </button>
+                </Button>
               )}
             </div>
           ))}

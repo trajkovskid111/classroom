@@ -95,8 +95,9 @@ const Register = () => {
               control={control}
               render={() => (
                 <div className="grid w-full grid-cols-2 gap-4">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => handleRoleChange('student')}
                     className={`flex flex-col items-center justify-center p-4 border-2 rounded-lg transition-all hover:bg-gray-50 ${
                       selectedRole === 'student'
@@ -106,9 +107,10 @@ const Register = () => {
                   >
                     <UserCircle className="h-8 w-8 mb-2 text-gray-600" />
                     <span className="font-medium">Student</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => handleRoleChange('professor')}
                     className={`flex flex-col items-center justify-center p-4 border-2 rounded-lg transition-all hover:bg-gray-50 ${
                       selectedRole === 'professor'
@@ -118,7 +120,7 @@ const Register = () => {
                   >
                     <GraduationCap className="h-8 w-8 mb-2 text-gray-600" />
                     <span className="font-medium">Professor</span>
-                  </button>
+                  </Button>
                 </div>
               )}
             />

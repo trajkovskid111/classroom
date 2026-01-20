@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import Button from '../ui/Button';
 
 const FilePreview = ({ file, onClose }) => {
   // Generate preview URL
@@ -15,12 +16,13 @@ const FilePreview = ({ file, onClose }) => {
           <h3 className="text-lg font-medium text-gray-900 truncate">
             {file.originalName}
           </h3>
-          <button
+          <Button
+            variant="ghost"
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Preview Content */}

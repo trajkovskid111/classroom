@@ -5,6 +5,7 @@ import classroomService from '../../services/classroomService';
 import ClassroomCard from '../../components/classroom/ClassroomCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import Button from '../../components/ui/Button';
 
 const ProfessorDashboard = () => {
   const navigate = useNavigate();
@@ -76,13 +77,13 @@ const ProfessorDashboard = () => {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Professor Dashboard</h1>
-        <button
+        <Button
           onClick={() => navigate('/classrooms/create')}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+          className="flex items-center gap-2 px-4 py-2"
         >
           <Plus className="w-5 h-5" />
           Create Classroom
-        </button>
+        </Button>
       </div>
 
       {/* Statistics Cards */}
@@ -133,12 +134,13 @@ const ProfessorDashboard = () => {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-2xl font-bold">Recent Classrooms</h2>
           {classrooms.length > 0 && (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => navigate('/classrooms')}
               className="text-blue-600 hover:underline text-sm"
             >
               View all
-            </button>
+            </Button>
           )}
         </div>
 
@@ -147,12 +149,12 @@ const ProfessorDashboard = () => {
             <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-700 mb-2">No Classrooms Yet</h3>
             <p className="text-gray-500 mb-4">Create your first classroom to get started</p>
-            <button
+            <Button
               onClick={() => navigate('/classrooms/create')}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
+              className="px-6 py-2"
             >
               Create Classroom
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -173,38 +175,41 @@ const ProfessorDashboard = () => {
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-xl font-bold mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button
+          <Button
+            variant="outline"
             onClick={() => navigate('/classrooms/create')}
-            className="flex items-center gap-3 p-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-left"
+            className="flex items-center gap-3 p-4 text-left"
           >
             <Plus className="w-6 h-6 text-blue-600" />
             <div>
               <h3 className="font-semibold text-gray-900">Create Classroom</h3>
               <p className="text-sm text-gray-600">Start a new classroom</p>
             </div>
-          </button>
+          </Button>
           
-          <button
+          <Button
+            variant="outline"
             onClick={() => navigate('/classrooms')}
-            className="flex items-center gap-3 p-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-left"
+            className="flex items-center gap-3 p-4 text-left"
           >
             <BookOpen className="w-6 h-6 text-green-600" />
             <div>
               <h3 className="font-semibold text-gray-900">My Classrooms</h3>
               <p className="text-sm text-gray-600">View all classrooms</p>
             </div>
-          </button>
+          </Button>
           
-          <button
+          <Button
+            variant="outline"
             onClick={() => navigate('/classrooms?status=archived')}
-            className="flex items-center gap-3 p-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-left"
+            className="flex items-center gap-3 p-4 text-left"
           >
             <Archive className="w-6 h-6 text-amber-600" />
             <div>
               <h3 className="font-semibold text-gray-900">Archived</h3>
               <p className="text-sm text-gray-600">View archived classrooms</p>
             </div>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

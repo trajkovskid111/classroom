@@ -5,6 +5,9 @@ import classroomService from '../../services/classroomService';
 import ClassroomCard from '../../components/classroom/ClassroomCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import Input from '../../components/ui/Input';
+import Select from '../../components/ui/Select';
+import Button from '../../components/ui/Button';
 
 const EnrolledClassrooms = () => {
   const navigate = useNavigate();
@@ -41,34 +44,34 @@ const EnrolledClassrooms = () => {
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold text-gray-900">My Classrooms</h1>
-        <button
+        <Button
           onClick={() => navigate('/classrooms/join')}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+          variant="primary"
         >
-          <Plus className="w-5 h-5" />
+          <Plus className="w-5 h-5 mr-2" />
           Join Classroom
-        </button>
+        </Button>
       </div>
 
       <div className="flex gap-4 mb-6">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          <input
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 pointer-events-none z-10" />
+          <Input
             type="text"
             placeholder="Search classrooms..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="pl-10"
           />
         </div>
-        <select
+        <Select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        >
-          <option value="active">Active</option>
-          <option value="archived">Archived</option>
-        </select>
+          onValueChange={setStatusFilter}
+          options={[
+            { value: 'active', label: 'Active' },
+            { value: 'archived', label: 'Archived' }
+          ]}
+        />
       </div>
 
       {classrooms.length === 0 ? (
@@ -79,12 +82,13 @@ const EnrolledClassrooms = () => {
               : 'You haven\'t joined any classrooms yet'}
           </p>
           {!searchQuery && statusFilter === 'active' && (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => navigate('/classrooms/join')}
               className="text-blue-600 hover:underline"
             >
               Join your first classroom
-            </button>
+            </Button>
           )}
         </div>
       ) : (

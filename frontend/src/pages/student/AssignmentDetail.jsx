@@ -5,6 +5,7 @@ import { format, isAfter } from 'date-fns';
 import assignmentService from '../../services/assignmentService';
 import fileService from '../../services/fileService';
 import FileList from '../../components/common/FileList';
+import Button from '../../components/ui/Button';
 
 const AssignmentDetail = () => {
   const { id } = useParams();
@@ -106,12 +107,13 @@ const AssignmentDetail = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <p className="text-red-800">{error}</p>
-          <button
+          <Button
+            variant="danger"
             onClick={() => navigate('/student/assignments')}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            className="mt-4 px-4 py-2"
           >
             Back to Assignments
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -122,12 +124,12 @@ const AssignmentDetail = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="text-center">
           <p className="text-gray-500">Assignment not found</p>
-          <button
+          <Button
             onClick={() => navigate('/student/assignments')}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="mt-4 px-4 py-2"
           >
             Back to Assignments
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -249,13 +251,13 @@ const AssignmentDetail = () => {
           <div className="space-y-4">
             <p className="text-gray-600">You haven't submitted this assignment yet.</p>
 
-            <button
+            <Button
               onClick={handleSubmitAssignment}
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-2 px-6 py-3"
             >
               <Upload className="w-5 h-5" />
               Submit Assignment
-            </button>
+            </Button>
           </div>
         )}
       </div>

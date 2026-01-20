@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Home, BookOpen, Users, LogOut, FileText } from 'lucide-react';
+import Button from '../ui/Button';
 
 const Layout = ({ children }) => {
   const { user, logout } = useAuth();
@@ -67,13 +68,13 @@ const Layout = ({ children }) => {
                     {user.role}
                   </span>
                 </div>
-                <button
+                <Button
                   onClick={handleLogout}
                   className="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 rounded-md transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Logout</span>
-                </button>
+                </Button>
               </div>
             )}
           </div>

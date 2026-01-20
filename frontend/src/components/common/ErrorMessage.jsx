@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
+import Button from '../ui/Button';
 
 const ErrorMessage = ({ message, onRetry, retryLabel = 'Try Again' }) => {
   return (
@@ -11,13 +12,14 @@ const ErrorMessage = ({ message, onRetry, retryLabel = 'Try Again' }) => {
         </div>
         <p className="text-red-700 mb-4">{message}</p>
         {onRetry && (
-          <button
+          <Button
+            variant="danger"
             onClick={onRetry}
-            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+            className="flex items-center gap-2 px-4 py-2"
           >
             <RefreshCw className="w-4 h-4" />
             {retryLabel}
-          </button>
+          </Button>
         )}
       </div>
     </div>
