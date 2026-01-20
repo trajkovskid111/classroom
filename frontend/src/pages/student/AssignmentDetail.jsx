@@ -3,25 +3,40 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, Clock, FileText, CheckCircle, AlertCircle, Upload } from 'lucide-react';
 import { format, isAfter } from 'date-fns';
 import assignmentService from '../../services/assignmentService';
+import fileService from '../../services/fileService';
+import FileList from '../../components/common/FileList';
 
 const AssignmentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [assignment, setAssignment] = useState(null);
+  const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const loadFiles = useCallback(async () => {
+    try {
+      const filesResponse = await fileService.getAssignmentFiles(id);
+      setFiles(filesResponse.data);
+    } catch (err) {
+      console.error('Failed to load files:', err);
+    }
+  }, [id]);
 
   const fetchAssignment = useCallback(async () => {
     try {
       setLoading(true);
       const response = await assignmentService.getStudentAssignment(id);
       setAssignment(response.data);
+      
+      // Load assignment files
+      await loadFiles();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load assignment');
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, loadFiles]);
 
   useEffect(() => {
     fetchAssignment();
@@ -68,9 +83,14 @@ const AssignmentDetail = () => {
     };
   };
 
-  const handleSubmitAssignment = () => {
-    // TODO: Implement submission functionality
-    console.log('Submit assignment');
+  const handleSubmitAssignment = async () => {
+    try {
+      // Navigate to submission page for this assignment
+      navigate(`/student/assignments/${id}/submit`);
+    } catch (err) {
+      console.error('Error navigating to submission:', err);
+      setError('Failed to open submission page');
+    }
   };
 
   if (loading) {
@@ -182,6 +202,11 @@ const AssignmentDetail = () => {
           </div>
         </div>
       )}
+      {/* Assignment Files */}
+      <div className="bg-white rounded-lg shadow p-6 mb-6">
+        <h2 className="text-xl font-semibold mb-4">Assignment Files</h2>
+        <FileList files={files} canDelete={false} />
+      </div>
 
       {/* Submission Section */}
       <div className="bg-white rounded-lg shadow p-6">
@@ -200,11 +225,16 @@ const AssignmentDetail = () => {
               </p>
             )}
 
-            {assignment.submissionStatus.grade !== undefined && (
+            {assignment.submissionStatus.grade?.score !== null && assignment.submissionStatus.grade?.score !== undefined && (
               <div className="bg-gray-50 rounded p-4">
                 <h3 className="font-medium mb-2">Grade</h3>
                 <p className="text-lg font-semibold">
-                  {assignment.submissionStatus.grade}/{assignment.points || 0} points
+                  {assignment.submissionStatus.grade.score}/{assignment.points || 0} points
+                  {assignment.submissionStatus.grade.percentage !== null && (
+                    <span className="text-gray-600 ml-2">
+                      ({assignment.submissionStatus.grade.percentage.toFixed(1)}%)
+                    </span>
+                  )}
                 </p>
                 {assignment.submissionStatus.feedback && (
                   <div className="mt-2">

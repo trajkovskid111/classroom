@@ -213,4 +213,116 @@ describe('File API Tests', () => {
       expect(res.status).toBe(403);
     });
   });
+
+  describe('GET /api/v1/files/assignments/:id/files', () => {
+    it('should return empty array when assignment has no files', async () => {
+      const res = await request(app)
+        .get(`/api/v1/files/assignments/${assignment._id}/files`)
+        .set('Authorization', `Bearer ${professorToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toEqual([]);
+    });
+
+    it('should return files array when assignment has files', async () => {
+      // Upload a file first
+      const testFilePath = path.join(__dirname, 'fixtures/test.txt');
+      const uploadPath = path.join(__dirname, '../../uploads/assignments', assignment._id.toString());
+
+      if (!fs.existsSync(uploadPath)) {
+        fs.mkdirSync(uploadPath, { recursive: true });
+      }
+
+      const filename = `test-${Date.now()}.txt`;
+      const destPath = path.join(uploadPath, filename);
+      fs.copyFileSync(testFilePath, destPath);
+
+      await File.create({
+        filename,
+        originalName: 'test.txt',
+        path: destPath,
+        mimetype: 'text/plain',
+        size: 1024,
+        uploadedBy: professor._id,
+        contextType: 'assignment',
+        contextId: assignment._id,
+        classroom: classroom._id,
+        assignment: assignment._id
+      });
+
+      const res = await request(app)
+        .get(`/api/v1/files/assignments/${assignment._id}/files`)
+        .set('Authorization', `Bearer ${professorToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data.length).toBe(1);
+      expect(res.body.data[0]).toHaveProperty('originalName', 'test.txt');
+    });
+  });
+
+  describe('GET /api/v1/files/submissions/:id/files', () => {
+    let submission;
+
+    beforeEach(async () => {
+      const Submission = require('../models/Submission');
+      
+      submission = await Submission.create({
+        assignment: assignment._id,
+        student: student._id,
+        classroom: classroom._id,
+        content: 'Test submission content',
+        status: 'draft'
+      });
+    });
+
+    it('should return empty array when submission has no files', async () => {
+      const res = await request(app)
+        .get(`/api/v1/files/submissions/${submission._id}/files`)
+        .set('Authorization', `Bearer ${studentToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toEqual([]);
+    });
+
+    it('should return files array when submission has files', async () => {
+      // Upload a file first
+      const testFilePath = path.join(__dirname, 'fixtures/test.txt');
+      const uploadPath = path.join(__dirname, '../../uploads/submissions', submission._id.toString());
+
+      if (!fs.existsSync(uploadPath)) {
+        fs.mkdirSync(uploadPath, { recursive: true });
+      }
+
+      const filename = `test-${Date.now()}.txt`;
+      const destPath = path.join(uploadPath, filename);
+      fs.copyFileSync(testFilePath, destPath);
+
+      await File.create({
+        filename,
+        originalName: 'submission-test.txt',
+        path: destPath,
+        mimetype: 'text/plain',
+        size: 2048,
+        uploadedBy: student._id,
+        contextType: 'submission',
+        contextId: submission._id,
+        classroom: classroom._id,
+        assignment: assignment._id
+      });
+
+      const res = await request(app)
+        .get(`/api/v1/files/submissions/${submission._id}/files`)
+        .set('Authorization', `Bearer ${studentToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data.length).toBe(1);
+      expect(res.body.data[0]).toHaveProperty('originalName', 'submission-test.txt');
+    });
+  });
 });

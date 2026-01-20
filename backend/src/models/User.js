@@ -88,17 +88,13 @@ userSchema.pre('save', async function() {
     return;
   }
 
-  try {
-    // Generate salt and hash password
-    const salt = await genSalt(10);
-    this.password = await hash(this.password, salt);
-    
-    // Update passwordChangedAt (except for new users)
-    if (!this.isNew) {
-      this.passwordChangedAt = Date.now() - 1000; // Subtract 1s to ensure JWT is created after
-    }
-  } catch (error) {
-    throw error;
+  // Generate salt and hash password
+  const salt = await genSalt(10);
+  this.password = await hash(this.password, salt);
+  
+  // Update passwordChangedAt (except for new users)
+  if (!this.isNew) {
+    this.passwordChangedAt = Date.now() - 1000; // Subtract 1s to ensure JWT is created after
   }
 });
 

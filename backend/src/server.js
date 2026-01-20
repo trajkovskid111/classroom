@@ -100,6 +100,7 @@ app.use('/api/v1/auth', require('./routes/authRoutes'));
 app.use('/api/v1/users', require('./routes/userRoutes'));
 app.use('/api/v1/classrooms', require('./routes/classroomRoutes'));
 app.use('/api/v1/assignments', require('./routes/assignmentRoutes'));
+app.use('/api/v1/submissions', require('./routes/submissionRoutes'));
 app.use('/api/v1/files', require('./routes/fileRoutes'));
 app.use('/api/v1/students', require('./routes/studentsRoutes'));
 app.use('/api/v1/example', require('./routes/exampleRoutes'));

@@ -258,6 +258,9 @@ class ClassroomService {
    * Get classroom statistics
    */
   async getClassroomStats(classroomId, userId) {
+    const Assignment = require('../models/Assignment');
+    const Submission = require('../models/Submission');
+
     const classroom = await Classroom.findById(classroomId)
       .populate('students', 'firstName lastName');
 
@@ -269,7 +272,66 @@ class ClassroomService {
       throw new ForbiddenError('Only the classroom owner can view statistics');
     }
 
-    // TODO: Add more statistics when assignments/submissions are implemented
+    // Get assignment statistics
+    const totalAssignments = await Assignment.countDocuments({ classroom: classroomId });
+    const publishedAssignments = await Assignment.countDocuments({ 
+      classroom: classroomId, 
+      status: 'published' 
+    });
+    const draftAssignments = await Assignment.countDocuments({ 
+      classroom: classroomId, 
+      status: 'draft' 
+    });
+
+    // Get submission statistics
+    const totalSubmissions = await Submission.countDocuments({ classroom: classroomId });
+    const submittedCount = await Submission.countDocuments({ 
+      classroom: classroomId, 
+      status: { $in: ['submitted', 'graded'] } 
+    });
+    const gradedCount = await Submission.countDocuments({ 
+      classroom: classroomId, 
+      status: 'graded' 
+    });
+    const pendingCount = await Submission.countDocuments({ 
+      classroom: classroomId, 
+      status: 'submitted' 
+    });
+
+    // Calculate average grade
+    const gradedSubmissions = await Submission.find({ 
+      classroom: classroomId, 
+      status: 'graded',
+      'grade.percentage': { $ne: null }
+    }).select('grade.percentage');
+
+    const averageGrade = gradedSubmissions.length > 0
+      ? gradedSubmissions.reduce((sum, sub) => sum + sub.grade.percentage, 0) / gradedSubmissions.length
+      : null;
+
+    // Get submission rate (percentage of assignments that have been submitted)
+    const submissionRate = publishedAssignments > 0 && classroom.studentCount > 0
+      ? (submittedCount / (publishedAssignments * classroom.studentCount)) * 100
+      : 0;
+
+    // Get grade distribution
+    const gradeDistribution = await Submission.aggregate([
+      { 
+        $match: { 
+          classroom: classroomId, 
+          status: 'graded',
+          'grade.letterGrade': { $ne: null }
+        } 
+      },
+      { 
+        $group: { 
+          _id: '$grade.letterGrade', 
+          count: { $sum: 1 } 
+        } 
+      },
+      { $sort: { _id: 1 } }
+    ]);
+
     return {
       studentCount: classroom.studentCount,
       status: classroom.status,
@@ -278,7 +340,24 @@ class ClassroomService {
         id: s._id,
         name: s.fullName,
         email: s.email
-      }))
+      })),
+      assignments: {
+        total: totalAssignments,
+        published: publishedAssignments,
+        draft: draftAssignments
+      },
+      submissions: {
+        total: totalSubmissions,
+        submitted: submittedCount,
+        graded: gradedCount,
+        pending: pendingCount,
+        averageGrade: averageGrade ? Math.round(averageGrade * 10) / 10 : null,
+        submissionRate: Math.round(submissionRate * 10) / 10
+      },
+      gradeDistribution: gradeDistribution.reduce((acc, item) => {
+        acc[item._id] = item.count;
+        return acc;
+      }, {})
     };
   }
 

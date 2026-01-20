@@ -101,6 +101,19 @@ const assignmentSchema = new mongoose.Schema(
         default: 'points'
       }
     },
+    allowResubmission: {
+      type: Boolean,
+      default: false
+    },
+    maxAttempts: {
+      type: Number,
+      default: null,
+      min: [1, 'Max attempts must be at least 1']
+    },
+    resubmissionDeadline: {
+      type: Date,
+      default: null
+    },
     publishedAt: {
       type: Date
     },
@@ -331,14 +344,14 @@ assignmentSchema.statics.getTopics = async function(classroomId) {
  */
 
 // Validate due date
-assignmentSchema.pre('save', async function() {
+assignmentSchema.pre('save', function() {
   if (this.dueDate && this.dueDate < new Date() && this.isNew && this.status === 'published') {
     throw new Error('Due date cannot be in the past for published assignments');
   }
 });
 
 // Auto-publish validation
-assignmentSchema.pre('save', async function() {
+assignmentSchema.pre('save', function() {
   if (this.isModified('status') && this.status === 'published') {
     if (!this.title) {
       throw new Error('Cannot publish assignment without a title');

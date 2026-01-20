@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const classroomController = require('../controllers/classroomController');
 const assignmentController = require('../controllers/assignmentController');
+const submissionController = require('../controllers/submissionController');
 const { protect, professorOnly, studentOnly } = require('../middleware/authMiddleware');
 const validate = require('../middleware/validate');
 const {
@@ -689,6 +690,16 @@ router.get(
   assignmentClassroomIdParam,
   validate,
   assignmentController.getTopicsStudent
+);
+
+/**
+ * Professor submission routes for classrooms
+ */
+router.get(
+  '/:id/submissions',
+  protect,
+  professorOnly,
+  submissionController.getClassroomSubmissions
 );
 
 module.exports = router;

@@ -3,30 +3,30 @@ import api from './api';
 const authService = {
   // Register new user
   register: async (userData) => {
-    const response = await api.post('/auth/register', userData);
+    const data = await api.post('/auth/register', userData);
     // Backend returns { data: { user, accessToken, refreshToken } }
-    if (response.data?.accessToken) {
-      localStorage.setItem('token', response.data.accessToken);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      if (response.data.refreshToken) {
-        localStorage.setItem('refreshToken', response.data.refreshToken);
+    if (data.data?.accessToken) {
+      localStorage.setItem('token', data.data.accessToken);
+      localStorage.setItem('user', JSON.stringify(data.data.user));
+      if (data.data.refreshToken) {
+        localStorage.setItem('refreshToken', data.data.refreshToken);
       }
     }
-    return response;
+    return data.data;
   },
 
   // Login user
   login: async ({ email, password, rememberMe = false }) => {
-    const response = await api.post('/auth/login', { email, password, rememberMe });
+    const data = await api.post('/auth/login', { email, password, rememberMe });
     // Backend returns { data: { user, accessToken, refreshToken } }
-    if (response.data?.accessToken) {
-      localStorage.setItem('token', response.data.accessToken);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      if (response.data.refreshToken) {
-        localStorage.setItem('refreshToken', response.data.refreshToken);
+    if (data.data?.accessToken) {
+      localStorage.setItem('token', data.data.accessToken);
+      localStorage.setItem('user', JSON.stringify(data.data.user));
+      if (data.data.refreshToken) {
+        localStorage.setItem('refreshToken', data.data.refreshToken);
       }
     }
-    return response;
+    return data.data;
   },
 
   // Logout user

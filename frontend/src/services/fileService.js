@@ -13,96 +13,68 @@ class FileService {
       formData.append('assignmentId', assignmentId);
     }
 
-    try {
-      const response = await api.post('/files/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        onUploadProgress: (progressEvent) => {
-          const percentCompleted = Math.round(
-            (progressEvent.loaded * 100) / progressEvent.total
-          );
-          if (onProgress) {
-            onProgress(percentCompleted);
-          }
-        },
-      });
+    const data = await api.post('/files/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: (progressEvent) => {
+        const percentCompleted = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+        if (onProgress) {
+          onProgress(percentCompleted);
+        }
+      },
+    });
 
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return data;
   }
 
   /**
    * Get file details
    */
   async getFile(fileId) {
-    try {
-      const response = await api.get(`/files/${fileId}`);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return await api.get(`/files/${fileId}`);
   }
 
   /**
    * Download file
    */
   async downloadFile(fileId, filename) {
-    try {
-      const response = await api.get(`/files/${fileId}/download`, {
-        responseType: 'blob',
-      });
+    const data = await api.get(`/files/${fileId}/download`, {
+      responseType: 'blob',
+    });
 
-      // Create blob link to download
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    // Create blob link to download
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
   }
 
   /**
    * Delete file
    */
   async deleteFile(fileId) {
-    try {
-      const response = await api.delete(`/files/${fileId}`);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return await api.delete(`/files/${fileId}`);
   }
 
   /**
    * Get assignment files
    */
   async getAssignmentFiles(assignmentId) {
-    try {
-      const response = await api.get(`/files/assignments/${assignmentId}/files`);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return await api.get(`/files/assignments/${assignmentId}/files`);
   }
 
   /**
    * Get submission files
    */
   async getSubmissionFiles(submissionId) {
-    try {
-      const response = await api.get(`/files/submissions/${submissionId}/files`);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error;
-    }
+    return await api.get(`/files/submissions/${submissionId}/files`);
   }
 }
 

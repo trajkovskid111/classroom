@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Calendar, Clock, Users, FileText, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Calendar, Clock, Users, FileText, Edit, Trash2, Eye, EyeOff, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import assignmentService from '../../services/assignmentService';
 import fileService from '../../services/fileService';
+import submissionService from '../../services/submissionService';
 import FileUploader from '../../components/common/FileUploader';
 import FileList from '../../components/common/FileList';
 
@@ -12,6 +13,7 @@ const AssignmentDetail = () => {
   const navigate = useNavigate();
   const [assignment, setAssignment] = useState(null);
   const [files, setFiles] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -24,20 +26,29 @@ const AssignmentDetail = () => {
     }
   }, [id]);
 
+  const loadSubmissions = useCallback(async () => {
+    try {
+      const response = await submissionService.getAssignmentSubmissions(id);
+      setSubmissions(response.data);
+    } catch (err) {
+      console.error('Failed to load submissions:', err);
+    }
+  }, [id]);
+
   const fetchAssignment = useCallback(async () => {
     try {
       setLoading(true);
       const response = await assignmentService.getAssignment(id);
       setAssignment(response.data);
       
-      // Load assignment files
-      await loadFiles();
+      // Load assignment files and submissions
+      await Promise.all([loadFiles(), loadSubmissions()]);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load assignment');
     } finally {
       setLoading(false);
     }
-  }, [id, loadFiles]);
+  }, [id, loadFiles, loadSubmissions]);
 
   useEffect(() => {
     fetchAssignment();
@@ -82,6 +93,23 @@ const AssignmentDetail = () => {
 
   const handleFileDeleted = (fileId) => {
     setFiles((prev) => prev.filter((f) => f._id !== fileId));
+  };
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'graded':
+        return <CheckCircle className="w-5 h-5 text-green-600" />;
+      case 'submitted':
+        return <AlertCircle className="w-5 h-5 text-yellow-600" />;
+      case 'draft':
+        return <XCircle className="w-5 h-5 text-gray-400" />;
+      default:
+        return null;
+    }
+  };
+
+  const handleViewSubmission = (submissionId) => {
+    navigate(`/submissions/${submissionId}/grade`);
   };
 
   if (loading) {
@@ -263,7 +291,7 @@ const AssignmentDetail = () => {
       </div>
 
       {/* Statistics */}
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="bg-white rounded-lg shadow p-6 mb-6">
         <h2 className="text-xl font-semibold mb-4">Assignment Statistics</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="text-center">
@@ -285,6 +313,107 @@ const AssignmentDetail = () => {
             <div className="text-gray-600">Pending</div>
           </div>
         </div>
+      </div>
+
+      {/* Submissions List */}
+      <div className="bg-white rounded-lg shadow p-6">
+        <h2 className="text-xl font-semibold mb-4">Student Submissions</h2>
+        {submissions.length === 0 ? (
+          <p className="text-gray-500 text-center py-8">No submissions yet</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Student
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Submitted At
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Grade
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {submissions.map((submission) => (
+                  <tr key={submission._id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {submission.student.firstName} {submission.student.lastName}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {submission.student.email}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        {getStatusIcon(submission.status)}
+                        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          submission.status === 'graded'
+                            ? 'bg-green-100 text-green-800'
+                            : submission.status === 'submitted'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }`}>
+                          {submission.status}
+                        </span>
+                        {submission.isLate && (
+                          <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                            Late
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {submission.submittedAt
+                        ? format(new Date(submission.submittedAt), 'PPp')
+                        : 'Not submitted'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {submission.grade?.score !== null && submission.grade?.score !== undefined ? (
+                        <div className="text-sm">
+                          <span className="font-semibold text-gray-900">
+                            {submission.grade.score}
+                          </span>
+                          <span className="text-gray-500">
+                            /{assignment.points || 100}
+                          </span>
+                          {submission.grade.percentage !== null && (
+                            <span className="text-gray-400 ml-2">
+                              ({submission.grade.percentage.toFixed(1)}%)
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-gray-400 text-sm">Not graded</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <button
+                        onClick={() => handleViewSubmission(submission._id)}
+                        className="text-blue-600 hover:text-blue-900 font-medium"
+                      >
+                        View & Grade
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

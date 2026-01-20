@@ -218,7 +218,7 @@ class AssignmentService {
    */
   async getAssignmentForStudent(assignmentId, studentId) {
     const Classroom = require('../models/Classroom');
-    // const Submission = require('../models/Submission'); // TODO: Add when Submission model exists
+    const Submission = require('../models/Submission');
     
     const assignment = await Assignment.findById(assignmentId)
       .populate('classroom', 'name section subject')
@@ -239,17 +239,15 @@ class AssignmentService {
     }
     
     // Get student's submission status
-    // TODO: Uncomment when Submission model exists
-    // const submission = await Submission.findOne({
-    //   assignment: assignmentId,
-    //   student: studentId
-    // });
-    const submission = null; // Placeholder
+    const submission = await Submission.findOne({
+      assignment: assignmentId,
+      student: studentId
+    });
     
     return {
       assignment,
       submissionStatus: submission ? {
-        submitted: true,
+        submitted: submission.status !== 'draft',
         submittedAt: submission.submittedAt,
         status: submission.status,
         grade: submission.grade,

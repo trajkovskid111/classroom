@@ -88,7 +88,7 @@ const FileList = ({ files, onFileDeleted, canDelete = false }) => {
               </p>
               <p className="text-xs text-gray-500">
                 {formatFileSize(file.size)}
-                {file.uploadedBy && (
+                {file.uploadedBy?.firstName && file.uploadedBy?.lastName && (
                   <> • Uploaded by {file.uploadedBy.firstName} {file.uploadedBy.lastName}</>
                 )}
               </p>

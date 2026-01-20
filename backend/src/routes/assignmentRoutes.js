@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const assignmentController = require('../controllers/assignmentController');
+const submissionController = require('../controllers/submissionController');
 const { protect, professorOnly, studentOnly } = require('../middleware/authMiddleware');
 const {
   createAssignmentValidation,
@@ -265,6 +266,30 @@ router.patch(
   protect,
   professorOnly,
   assignmentController.unpublishAssignment
+);
+
+/**
+ * Professor submission routes for assignments
+ */
+router.get(
+  '/:id/submissions',
+  protect,
+  professorOnly,
+  submissionController.getAssignmentSubmissions
+);
+
+router.get(
+  '/:id/submissions/stats',
+  protect,
+  professorOnly,
+  submissionController.getSubmissionStats
+);
+
+router.get(
+  '/:id/submissions/export',
+  protect,
+  professorOnly,
+  submissionController.exportSubmissions
 );
 
 module.exports = router;

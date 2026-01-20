@@ -30,6 +30,12 @@ import CreateAssignment from './pages/professor/CreateAssignment';
 import AssignmentDetail from './pages/professor/AssignmentDetail';
 import StudentAssignmentList from './pages/student/AssignmentList';
 import StudentAssignmentDetail from './pages/student/AssignmentDetail';
+import SubmitAssignment from './pages/student/SubmitAssignment';
+
+// Submission components
+import SubmissionForm from './components/submission/SubmissionForm';
+import MySubmissions from './components/submission/MySubmissions';
+import GradingView from './components/submission/GradingView';
 
 function App() {
 
@@ -55,6 +61,7 @@ function App() {
               <Route path="/classrooms/:classroomId/assignments" element={<Layout><AssignmentList /></Layout>} />
               <Route path="/classrooms/:classroomId/assignments/create" element={<Layout><CreateAssignment /></Layout>} />
               <Route path="/assignments/:id" element={<Layout><AssignmentDetail /></Layout>} />
+              <Route path="/submissions/:id/grade" element={<Layout><GradingView /></Layout>} />
             </Route>
 
             {/* Student routes */}
@@ -64,6 +71,8 @@ function App() {
               <Route path="/classrooms/join" element={<Layout><JoinClassroom /></Layout>} />
               <Route path="/student/assignments" element={<Layout><StudentAssignmentList /></Layout>} />
               <Route path="/student/assignments/:id" element={<Layout><StudentAssignmentDetail /></Layout>} />
+              <Route path="/student/assignments/:id/submit" element={<Layout><SubmitAssignment /></Layout>} />
+              <Route path="/submissions/my" element={<Layout><MySubmissions /></Layout>} />
             </Route>
 
             {/* Shared classroom routes */}

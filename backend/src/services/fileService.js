@@ -1,5 +1,6 @@
 const File = require('../models/File');
 const Assignment = require('../models/Assignment');
+const Submission = require('../models/Submission');
 const Classroom = require('../models/Classroom');
 const fs = require('fs').promises;
 const path = require('path');
@@ -178,7 +179,13 @@ class FileService {
    */
   async getAssignmentFiles(assignmentId, userId, userRole) {
     const assignment = await Assignment.findById(assignmentId)
-      .populate('classroom');
+      .populate({
+        path: 'classroom',
+        populate: {
+          path: 'students',
+          select: '_id'
+        }
+      });
 
     if (!assignment) {
       throw new NotFoundError('Assignment not found');
@@ -190,7 +197,7 @@ class FileService {
 
     if (userRole === 'professor') {
       // Professors have access to assignments in classrooms they own
-      hasAccess = assignment.classroom.owner.toString() === userId;
+      hasAccess = assignment.classroom.owner.toString() === userId.toString();
     } else if (userRole === 'student') {
       // Students have access to assignments in classrooms they're enrolled in
       hasAccess = assignment.classroom.isStudentEnrolled(userId);
@@ -205,15 +212,51 @@ class FileService {
       contextType: 'assignment'
     }).populate('uploadedBy', 'firstName lastName email');
 
-    return files;
+    // Always return an array (empty if no files found)
+    return files || [];
   }
 
   /**
    * Get files by submission
    */
   async getSubmissionFiles(submissionId, userId, userRole) {
-    // TODO: Implement when Submission model is available
-    throw new BadRequestError('Submission files functionality not yet implemented');
+    const submission = await Submission.findById(submissionId)
+      .populate({
+        path: 'assignment',
+        populate: {
+          path: 'classroom'
+        }
+      });
+
+    if (!submission) {
+      throw new NotFoundError('Submission not found');
+    }
+
+    const assignment = submission.assignment;
+    const classroom = assignment.classroom;
+
+    // Check access rights
+    let hasAccess = false;
+
+    if (userRole === 'professor') {
+      // Professors can access submissions in classrooms they own
+      hasAccess = classroom.owner.toString() === userId.toString();
+    } else if (userRole === 'student') {
+      // Students can only access their own submissions
+      hasAccess = submission.student.toString() === userId.toString();
+    }
+
+    if (!hasAccess) {
+      throw new ForbiddenError('You do not have access to this submission');
+    }
+
+    const files = await File.find({
+      contextType: 'submission',
+      contextId: submissionId
+    }).populate('uploadedBy', 'firstName lastName email');
+
+    // Always return an array (empty if no files found)
+    return files || [];
   }
 
   /**
