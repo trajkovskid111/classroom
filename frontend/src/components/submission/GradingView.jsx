@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Save, AlertCircle, User } from 'lucide-react';
+import { Save, AlertCircle, User, CheckCircle } from 'lucide-react';
 import submissionService from '../../services/submissionService';
 import fileService from '../../services/fileService';
 import FileList from '../common/FileList';
@@ -18,6 +18,7 @@ const GradingView = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
 
   const loadFiles = useCallback(async () => {
     try {
@@ -61,8 +62,24 @@ const GradingView = () => {
     try {
       setSaving(true);
       setError(null);
-      await submissionService.gradeSubmission(id, gradeData);
-      navigate(-1);
+      setSuccess(null);
+      
+      // Calculate percentage if score is provided
+      const gradePayload = {
+        ...gradeData,
+        score: Number(gradeData.score)
+      };
+      
+      if (gradePayload.score && submission?.assignment.points) {
+        gradePayload.percentage = parseFloat(calculatePercentage());
+        gradePayload.maxScore = submission.assignment.points;
+      }
+      
+      await submissionService.gradeSubmission(id, gradePayload);
+      setSuccess('Grade saved successfully! You can now return it to the student.');
+      
+      // Reload submission to get updated status
+      await loadSubmission();
     } catch (err) {
       setError(err.message || 'Failed to save grade');
     } finally {
@@ -72,8 +89,15 @@ const GradingView = () => {
 
   const handleReturn = async () => {
     try {
+      setError(null);
+      setSuccess(null);
       await submissionService.returnSubmission(id);
-      navigate(-1);
+      setSuccess('Submission returned to student successfully!');
+      
+      // Navigate back after a short delay
+      setTimeout(() => {
+        navigate(-1);
+      }, 1500);
     } catch (err) {
       setError(err.message || 'Failed to return submission');
     }
@@ -122,6 +146,14 @@ const GradingView = () => {
           </div>
         </div>
       </div>
+
+      {/* Success Message */}
+      {success && (
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800 flex items-center gap-2">
+          <CheckCircle className="h-5 w-5" />
+          <span>{success}</span>
+        </div>
+      )}
 
       {/* Error Message */}
       {error && (
@@ -209,14 +241,15 @@ const GradingView = () => {
                 className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <Save className="h-4 w-4" />
-                {saving ? 'Saving...' : 'Save Grade'}
+                {saving ? 'Saving...' : submission.status === 'graded' ? 'Update Grade' : 'Save Grade'}
               </button>
-              {submission.status === 'graded' && (
+              {(submission.status === 'graded' || submission.status === 'returned') && (
                 <button
                   onClick={handleReturn}
-                  className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
+                  disabled={submission.status === 'returned'}
+                  className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Return to Student
+                  {submission.status === 'returned' ? 'Returned' : 'Return to Student'}
                 </button>
               )}
             </div>

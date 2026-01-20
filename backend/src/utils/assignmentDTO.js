@@ -25,7 +25,9 @@ class AssignmentDTO {
       isOverdue: assignment.isOverdue,
       isUpcoming: assignment.isUpcoming,
       timeRemaining: assignment.timeRemaining,
-      submissionCount: assignment.submissions || 0,
+      submissionCount: assignment.submissionCount || 0,
+      gradedCount: assignment.gradedCount || 0,
+      pendingCount: assignment.pendingCount || 0,
       createdAt: assignment.createdAt,
       updatedAt: assignment.updatedAt
     };

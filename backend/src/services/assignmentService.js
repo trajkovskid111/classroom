@@ -49,6 +49,8 @@ class AssignmentService {
    * Get assignment by ID (professor)
    */
   async getAssignment(assignmentId, professorId) {
+    const Submission = require('../models/Submission');
+    
     const assignment = await Assignment.findById(assignmentId)
       .populate('classroom', 'name section')
       .populate('createdBy', 'firstName lastName email');
@@ -63,7 +65,29 @@ class AssignmentService {
       throw new ForbiddenError('You do not own this classroom');
     }
 
-    return assignment;
+    // Calculate submission statistics
+    const submissionCount = await Submission.countDocuments({
+      assignment: assignmentId,
+      status: { $in: ['submitted', 'graded', 'returned'] }
+    });
+
+    const gradedCount = await Submission.countDocuments({
+      assignment: assignmentId,
+      status: { $in: ['graded', 'returned'] }
+    });
+
+    const pendingCount = await Submission.countDocuments({
+      assignment: assignmentId,
+      status: 'submitted'
+    });
+
+    // Attach statistics to assignment object
+    const assignmentObj = assignment.toObject();
+    assignmentObj.submissionCount = submissionCount;
+    assignmentObj.gradedCount = gradedCount;
+    assignmentObj.pendingCount = pendingCount;
+
+    return assignmentObj;
   }
 
   /**
@@ -250,8 +274,9 @@ class AssignmentService {
         submitted: submission.status !== 'draft',
         submittedAt: submission.submittedAt,
         status: submission.status,
-        grade: submission.grade,
-        feedback: submission.feedback
+        // Only show grade and feedback if submission has been returned to student
+        grade: submission.status === 'returned' ? submission.grade : null,
+        feedback: submission.status === 'returned' ? submission.feedback : null
       } : null
     };
   }
