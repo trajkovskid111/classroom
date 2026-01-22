@@ -141,14 +141,9 @@ assignmentSchema.index({ dueDate: 1, status: 1 });
 
 // Pre-remove hook for cleanup
 const fileOrganization = require('../utils/fileOrganization');
-assignmentSchema.pre('deleteOne', { document: true, query: false }, async function(next) {
-  try {
-    // Delete all assignment files
-    await fileOrganization.deleteAssignmentFiles(this.classroom, this._id);
-    next();
-  } catch (error) {
-    next(error);
-  }
+assignmentSchema.pre('deleteOne', { document: true, query: false }, async function() {
+  // Delete all assignment files
+  await fileOrganization.deleteAssignmentFiles(this.classroom, this._id);
 });
 
 // Virtual for checking if assignment is overdue

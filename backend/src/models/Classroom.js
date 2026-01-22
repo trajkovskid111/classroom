@@ -110,14 +110,9 @@ classroomSchema.index({ createdAt: -1 });
 
 // Pre-remove hook for cleanup
 const fileOrganization = require('../utils/fileOrganization');
-classroomSchema.pre('deleteOne', { document: true, query: false }, async function(next) {
-  try {
-    // Delete all classroom files
-    await fileOrganization.deleteClassroomFiles(this._id);
-    next();
-  } catch (error) {
-    next(error);
-  }
+classroomSchema.pre('deleteOne', { document: true, query: false }, async function() {
+  // Delete all classroom files
+  await fileOrganization.deleteClassroomFiles(this._id);
 });
 
 // Virtual for student count
